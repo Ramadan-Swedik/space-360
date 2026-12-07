@@ -8,6 +8,7 @@ import { cn } from "@space-360/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryState } from "@/components/query-state";
+import { groupByFloor } from "@/features/spaces/floors";
 import { type Space, spaceQueries } from "@/features/spaces/queries";
 import { formatLibyaTime } from "@/lib/libya-time";
 
@@ -46,17 +47,9 @@ export function SpaceBoard({ date }: { date: string }) {
 }
 
 function Floors({ spaces, taken }: { spaces: Space[]; taken: DayBooking[] }) {
-	const floors = new Map<string, Space[]>();
-	for (const space of spaces) {
-		floors.set(space.floor.name, [
-			...(floors.get(space.floor.name) ?? []),
-			space,
-		]);
-	}
-
 	return (
 		<div className="grid gap-4">
-			{[...floors].map(([floor, floorSpaces]) => (
+			{groupByFloor(spaces).map(([floor, floorSpaces]) => (
 				<section key={floor} aria-label={floor}>
 					<h3 className="text-muted-foreground mb-1 text-xs font-medium uppercase">
 						{floor}

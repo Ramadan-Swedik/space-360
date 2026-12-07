@@ -27,6 +27,23 @@ export function libyaDate(instant: Date | number = Date.now()): string {
 	return isoDateFormat.format(instant);
 }
 
+// The instant a venue date and clock time name: ("2026-12-08", "09:00") →
+// 2026-12-08T07:00Z. Libya is UTC+2 all year.
+export function libyaDateTime(date: string, time: string): Date {
+	return new Date(`${date}T${time}:00+02:00`);
+}
+
+// Every venue date a slot touches, end excluded: 23:00 to 01:00 touches two
+// days, 09:00 to 24:00 only one.
+export function libyaDatesCovered(startsAt: Date, endsAt: Date): string[] {
+	const last = libyaDate(endsAt.getTime() - 1);
+	const dates = [libyaDate(startsAt)];
+	while (dates[dates.length - 1] !== last && dates.length < 31) {
+		dates.push(addDays(dates[dates.length - 1] as string, 1));
+	}
+	return dates;
+}
+
 // Calendar arithmetic on "YYYY-MM-DD", with no time zone involved.
 export function addDays(date: string, days: number): string {
 	const day = new Date(`${date}T00:00:00Z`);

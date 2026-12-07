@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import z from "zod";
 
+import { BookingForm } from "@/features/bookings/booking-form";
 import { MyBookings } from "@/features/bookings/my-bookings";
 import { bookingQueries } from "@/features/bookings/queries";
 import { SpaceBoard } from "@/features/bookings/space-board";
@@ -77,6 +78,13 @@ function BookPage() {
 					</Button>
 				</div>
 			</header>
+
+			<section aria-labelledby="book-title">
+				<h2 id="book-title" className="mb-2 font-medium">
+					Book
+				</h2>
+				<BookingForm key={date} date={date} />
+			</section>
 
 			<section aria-labelledby="board-title">
 				<h2 id="board-title" className="mb-2 font-medium">
