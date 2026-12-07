@@ -1,8 +1,10 @@
 import type { RouterClient } from "@orpc/server";
 
 import { protectedProcedure, publicProcedure } from "../index";
+import { bookingsRouter } from "./bookings";
 
 export const appRouter = {
+	bookings: bookingsRouter,
 	healthCheck: publicProcedure.handler(() => {
 		return "OK";
 	}),
