@@ -1,0 +1,5 @@
+env = false
+
+[test]
+# Load DATABASE_URL through varlock (.env.schema), like packages/db does.
+preload = ["varlock/auto-load"]
