@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 
 import { bookings, floors, spaceLayouts, spaces, user } from "../schema";
@@ -76,6 +76,12 @@ beforeAll(async () => {
 	).id;
 });
 
+// Every test starts with no bookings, so one test's booking can't block the
+// next test's time.
+afterEach(async () => {
+	await db.delete(bookings);
+});
+
 afterAll(async () => {
 	await db.$client.end();
 });
@@ -90,7 +96,6 @@ test("the database makes the period from starts_at and ends_at", async () => {
 			FROM bookings WHERE id = ${id}`,
 	);
 	expect(result.rows[0]?.ok).toBe(true);
-	await db.delete(bookings).where(eq(bookings.id, id));
 });
 
 test("a booking ends after it starts", async () => {
@@ -121,7 +126,6 @@ test("a booking has exactly one owner: an account or a walk-in", async () => {
 		userId: null,
 		walkInName: "Daily customer",
 		walkInPhone: "0910000000",
-		kind: "seat_day",
 	});
 	expect(await errorCodeOf(db.insert(bookings).values(walkIn))).toBeUndefined();
 });
@@ -131,8 +135,6 @@ test("the chosen layout belongs to the booked space", async () => {
 		spaceId: hallId,
 		layoutId: hallLayoutId,
 		kind: "event",
-		startsAt: at("13:00"),
-		endsAt: at("15:00"),
 	});
 	expect(
 		await errorCodeOf(db.insert(bookings).values(ownLayout)),
@@ -147,4 +149,55 @@ test("the chosen layout belongs to the booked space", async () => {
 test("only events get a public sign-up page", async () => {
 	const room = booking({ signupSlug: "open-day" });
 	expect(await errorCodeOf(db.insert(bookings).values(room))).toBe("23514");
+});
+
+// The no-overlap rule (bookings_no_overlap). 23P01 is what the API turns
+// into 409.
+
+test("two live bookings of one space can't overlap", async () => {
+	await db.insert(bookings).values(booking());
+	for (const status of ["held", "confirmed", "checked_in"] as const) {
+		const overlapping = booking({
+			startsAt: at("10:00"),
+			endsAt: at("12:00"),
+			status,
+		});
+		expect(await errorCodeOf(db.insert(bookings).values(overlapping))).toBe(
+			"23P01",
+		);
+	}
+});
+
+test("back-to-back bookings don't overlap", async () => {
+	await db.insert(bookings).values(booking());
+	const next = booking({ startsAt: at("11:00"), endsAt: at("13:00") });
+	expect(await errorCodeOf(db.insert(bookings).values(next))).toBeUndefined();
+});
+
+test("cancelled, completed and no-show bookings don't block the space", async () => {
+	for (const status of ["cancelled", "completed", "no_show"] as const) {
+		await db.insert(bookings).values(booking({ status }));
+	}
+	expect(
+		await errorCodeOf(db.insert(bookings).values(booking())),
+	).toBeUndefined();
+});
+
+test("cancelling a hold frees its time", async () => {
+	const { id } = insertOne(
+		await db.insert(bookings).values(booking()).returning(),
+	);
+	await db
+		.update(bookings)
+		.set({ status: "cancelled", cancelReason: "hold expired" })
+		.where(eq(bookings.id, id));
+	expect(
+		await errorCodeOf(db.insert(bookings).values(booking())),
+	).toBeUndefined();
+});
+
+test("another space at the same time is free", async () => {
+	await db.insert(bookings).values(booking());
+	const hall = booking({ spaceId: hallId, kind: "event" });
+	expect(await errorCodeOf(db.insert(bookings).values(hall))).toBeUndefined();
 });
