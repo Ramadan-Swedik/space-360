@@ -4,6 +4,8 @@ import * as schema from "./schema";
 
 // Each table's relations live in one part; a later part with the same table
 // name would replace the earlier one when spread.
+// optional: false where the foreign key is NOT NULL, so the related row is
+// typed as always there.
 const venueRelations = defineRelationsPart(
 	{
 		floors: schema.floors,
@@ -16,7 +18,11 @@ const venueRelations = defineRelationsPart(
 			spaces: r.many.spaces({ from: r.floors.id, to: r.spaces.floorId }),
 		},
 		spaces: {
-			floor: r.one.floors({ from: r.spaces.floorId, to: r.floors.id }),
+			floor: r.one.floors({
+				from: r.spaces.floorId,
+				to: r.floors.id,
+				optional: false,
+			}),
 			layouts: r.many.spaceLayouts({
 				from: r.spaces.id,
 				to: r.spaceLayouts.spaceId,
@@ -24,10 +30,18 @@ const venueRelations = defineRelationsPart(
 			bookings: r.many.bookings({ from: r.spaces.id, to: r.bookings.spaceId }),
 		},
 		spaceLayouts: {
-			space: r.one.spaces({ from: r.spaceLayouts.spaceId, to: r.spaces.id }),
+			space: r.one.spaces({
+				from: r.spaceLayouts.spaceId,
+				to: r.spaces.id,
+				optional: false,
+			}),
 		},
 		bookings: {
-			space: r.one.spaces({ from: r.bookings.spaceId, to: r.spaces.id }),
+			space: r.one.spaces({
+				from: r.bookings.spaceId,
+				to: r.spaces.id,
+				optional: false,
+			}),
 			layout: r.one.spaceLayouts({
 				from: r.bookings.layoutId,
 				to: r.spaceLayouts.id,
