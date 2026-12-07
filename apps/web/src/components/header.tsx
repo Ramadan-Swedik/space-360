@@ -6,6 +6,7 @@ import UserMenu from "./user-menu";
 export default function Header() {
 	const links = [
 		{ to: "/", label: "Home" },
+		{ to: "/book", label: "Book" },
 		{ to: "/dashboard", label: "Dashboard" },
 	] as const;
 

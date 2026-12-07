@@ -55,18 +55,21 @@ export function viewOf<TData>(
 
 // One way to show a query everywhere: a skeleton while it first loads, the
 // error with a retry when there's nothing to show, the empty state, or the
-// data with a line saying how current it is.
+// data with a line saying how current it is. Nested QueryStates can turn
+// the line off on the outer one, so a screen shows one line, not two.
 export function QueryState<TData>({
 	query,
 	isEmpty,
 	empty,
 	loading,
+	showFreshness = true,
 	children,
 }: {
 	query: UseQueryResult<TData>;
 	isEmpty?: (data: TData) => boolean;
 	empty: ReactNode;
 	loading?: ReactNode;
+	showFreshness?: boolean;
 	children: (data: TData) => ReactNode;
 }) {
 	const view = viewOf(query, isEmpty);
@@ -112,11 +115,13 @@ export function QueryState<TData>({
 				view.freshness !== "settled" && view.freshness !== "refresh-failed"
 			}
 		>
-			<FreshnessLine
-				freshness={view.freshness}
-				updatedAt={query.dataUpdatedAt}
-				onRetry={() => query.refetch()}
-			/>
+			{showFreshness && (
+				<FreshnessLine
+					freshness={view.freshness}
+					updatedAt={query.dataUpdatedAt}
+					onRetry={() => query.refetch()}
+				/>
+			)}
 			<div
 				className={cn(
 					"transition-opacity",

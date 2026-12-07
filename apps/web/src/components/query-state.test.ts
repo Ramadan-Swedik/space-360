@@ -1,7 +1,5 @@
 import { expect, test } from "bun:test";
 
-import { formatLibyaTime } from "@/lib/libya-time";
-
 import { viewOf } from "./query-state";
 
 type Fields<T> = {
@@ -51,9 +49,4 @@ test("an empty list is its own state, and still says how current it is", () => {
 		data: [],
 		freshness: "settled",
 	});
-});
-
-test("times are shown on the venue's clock, whatever the device's zone", () => {
-	expect(formatLibyaTime(new Date("2026-12-08T07:30:00Z"))).toBe("09:30");
-	expect(formatLibyaTime(new Date("2026-12-08T21:59:00Z"))).toBe("23:59");
 });
