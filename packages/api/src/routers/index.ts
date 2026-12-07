@@ -3,10 +3,12 @@ import type { RouterClient } from "@orpc/server";
 import { protectedProcedure } from "../index";
 import { bookingsRouter } from "./bookings";
 import { health } from "./health";
+import { spacesRouter } from "./spaces";
 
 export const appRouter = {
 	bookings: bookingsRouter,
 	health,
+	spaces: spacesRouter,
 	privateData: protectedProcedure.handler(({ context }) => {
 		return {
 			message: "This is private",
