@@ -6,6 +6,7 @@ import { AlertTriangle, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { formatLibyaTime } from "@/lib/libya-time";
+import { describeError } from "@/lib/query-client";
 
 // How current the data on screen is, once there is some:
 // - placeholder: the previous key's data, shown while the new key loads
@@ -92,7 +93,7 @@ export function QueryState<TData>({
 				className="border-destructive/40 flex flex-wrap items-center gap-3 border p-3 text-sm"
 			>
 				<AlertTriangle className="text-destructive size-4" />
-				<span className="flex-1">{view.error.message}</span>
+				<span className="flex-1">{describeError(view.error)}</span>
 				<Button
 					size="sm"
 					variant="outline"

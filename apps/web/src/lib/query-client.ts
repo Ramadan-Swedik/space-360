@@ -9,6 +9,14 @@ export function shouldRetry(failureCount: number, error: unknown) {
 	return failureCount < 2;
 }
 
+// What to tell a person. The server's own messages are already written for
+// people ("This space is already booked for that time"); anything else is a
+// network failure, which the browser words as "Failed to fetch".
+export function describeError(error: unknown): string {
+	if (error instanceof ORPCError) return error.message;
+	return "Can't reach the server. Check the connection and try again.";
+}
+
 export function createQueryClient() {
 	return new QueryClient({
 		defaultOptions: {
@@ -29,7 +37,7 @@ export function createQueryClient() {
 				// older data stays on screen, needs a toast. One toast per
 				// query, so a failing refetch interval doesn't stack them.
 				if (query.state.data === undefined) return;
-				toast.error(`Couldn't refresh: ${error.message}`, {
+				toast.error(`Couldn't refresh: ${describeError(error)}`, {
 					id: query.queryHash,
 					action: {
 						label: "Retry",

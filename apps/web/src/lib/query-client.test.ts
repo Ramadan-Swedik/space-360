@@ -4,7 +4,9 @@ import { ORPCError } from "@orpc/client";
 const toastError = mock((_message: string, _options: { id: string }) => {});
 mock.module("sonner", () => ({ toast: { error: toastError } }));
 
-const { createQueryClient, shouldRetry } = await import("./query-client");
+const { createQueryClient, describeError, shouldRetry } = await import(
+	"./query-client"
+);
 
 test("4xx answers are never retried; 5xx and network failures twice", () => {
 	for (const code of ["BAD_REQUEST", "UNAUTHORIZED", "NOT_FOUND", "CONFLICT"]) {
@@ -40,4 +42,17 @@ test("a failed first load doesn't toast; a failed background refetch does, under
 	const ids = toastError.mock.calls.map(([, options]) => options.id);
 	expect(new Set(ids).size).toBe(1);
 	expect(queryClient.getQueryData(["on-screen"])).toEqual(["older data"]);
+});
+
+test("people see the server's message, or plain words for a network failure", () => {
+	expect(
+		describeError(
+			new ORPCError("CONFLICT", {
+				message: "This space is already booked for that time",
+			}),
+		),
+	).toBe("This space is already booked for that time");
+	expect(describeError(new TypeError("Failed to fetch"))).toBe(
+		"Can't reach the server. Check the connection and try again.",
+	);
 });
