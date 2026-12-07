@@ -26,7 +26,11 @@
 			"!**/.svelte-kit",
 			"!**/wrangler.jsonc",
 			"!**/.source",
-			"!**/convex/_generated"
+			"!**/convex/_generated",
+			"!**/src/env.ts",
+			"!**/*.md",
+			"!**/.claude",
+			"!skills-lock.json"
 		]
 	},
 	"formatter": {
