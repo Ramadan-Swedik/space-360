@@ -1,6 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { pgError } from "@space-360/db/errors";
 import { bookings } from "@space-360/db/schema/bookings";
+import { and, eq } from "drizzle-orm";
 import z from "zod";
 
 import { protectedProcedure } from "../index";
@@ -186,5 +187,53 @@ export const bookingsRouter = {
 				}
 				throw error;
 			}
+		}),
+
+	// Cancelling is free while the booking is only held (docs/design.md,
+	// bookings). Once it's paid there are no refunds, so only reception
+	// changes it.
+	cancel: protectedProcedure
+		.route({
+			method: "POST",
+			path: "/bookings/{id}/cancel",
+			summary: "Cancel a held booking",
+			description:
+				"Frees the space. Only the customer's own booking, and only while it's held (not paid). Cancelling a cancelled booking again answers 200, so a retry is safe.",
+			tags: ["Bookings"],
+		})
+		.input(z.object({ id: z.uuid() }))
+		.handler(async ({ input, context }) => {
+			const { db, session } = context;
+			const result = { id: bookings.id, status: bookings.status };
+
+			// One statement, so a booking paid a moment ago can't be cancelled.
+			const [cancelled] = await db
+				.update(bookings)
+				.set({ status: "cancelled", cancelReason: "Cancelled by the customer" })
+				.where(
+					and(
+						eq(bookings.id, input.id),
+						eq(bookings.userId, session.user.id),
+						eq(bookings.status, "held"),
+					),
+				)
+				.returning(result);
+			if (cancelled) return cancelled;
+
+			const booking = await db.query.bookings.findFirst({
+				columns: { id: true, status: true },
+				// Someone else's booking is a 404, so ids can't be probed.
+				where: { id: input.id, userId: session.user.id },
+			});
+			if (!booking) {
+				throw new ORPCError("NOT_FOUND", { message: "No such booking" });
+			}
+			if (booking.status === "cancelled") return booking;
+			throw new ORPCError("CONFLICT", {
+				message:
+					booking.status === "confirmed" || booking.status === "checked_in"
+						? "This booking is paid, so only reception can change it"
+						: "This booking is already over",
+			});
 		}),
 };
