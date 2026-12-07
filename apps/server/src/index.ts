@@ -29,7 +29,9 @@ app.on(["POST", "GET"], "/api/auth/*", async (c) => auth.handler(c.req.raw));
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
 	plugins: [
+		// Docs at /api/docs, the OpenAPI spec at /api/spec.json.
 		new OpenAPIReferencePlugin({
+			docsPath: "/docs",
 			schemaConverters: [new ZodToJsonSchemaConverter()],
 		}),
 	],
@@ -60,8 +62,10 @@ app.use("/*", async (c, next) => {
 		return c.newResponse(rpcResult.response.body, rpcResult.response);
 	}
 
+	// The REST routes from docs/design.md: POST /api/bookings, GET /api/health.
+	// /api/auth/* is answered by Better Auth above and never reaches here.
 	const apiResult = await apiHandler.handle(c.req.raw, {
-		prefix: "/api-reference",
+		prefix: "/api",
 		context: context,
 	});
 
