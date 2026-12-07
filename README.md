@@ -125,6 +125,7 @@ space-360/
 - `bun run test`: Run the tests. The database tests wipe the `_test` database and apply every migration again
 - `bun run db:generate`: Write a migration from schema changes
 - `bun run db:migrate`: Run database migrations
+- `bun run db:seed`: Add the floors, desks, hall and roof meeting room. Safe to run again; it never overwrites the admin's edits
 - `bun run db:push`: Don't use it here; it skips the hand-written SQL migrations
 - `bun run db:studio`: Open database studio UI
 - `bun run check`: Run Biome formatting and linting
