@@ -416,7 +416,7 @@ erDiagram
         uuid id PK
         uuid booking_id FK
         text full_name "blanked 90 days after the event"
-        text phone "UNIQUE with booking_id: one sign-up per number"
+        text phone "+218…, UNIQUE with booking_id: one sign-up per number"
         text email
         jsonb answers "the other fields of Tanmia's form"
         text source "org_list or public_form"
@@ -426,6 +426,7 @@ erDiagram
         timestamptz checked_in_at "ticked by event staff"
         text checked_in_by FK
         timestamptz purged_at
+        timestamptz created_at
     }
     devices {
         uuid id PK
