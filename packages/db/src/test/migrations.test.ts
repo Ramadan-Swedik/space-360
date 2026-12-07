@@ -20,7 +20,13 @@ test("every migration applies to an empty database", async () => {
 	);
 	const names = tables.rows.map((row) => row.table_name);
 	expect(names).toEqual(
-		expect.arrayContaining(["user", "floors", "spaces", "space_layouts"]),
+		expect.arrayContaining([
+			"user",
+			"floors",
+			"spaces",
+			"space_layouts",
+			"bookings",
+		]),
 	);
 
 	const extensions = await db.execute<{ extname: string }>(

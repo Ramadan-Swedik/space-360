@@ -1,0 +1,657 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "d0f551f9-14d9-4d86-a21e-8f31f77bd8f4",
+	"prevIds": ["e56a58f4-0c23-4762-bf23-846b8490aa52"],
+	"footprints": [
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "booking_kind"],
+			"writes": [
+				"s|enum|public.booking_kind",
+				"n|enum|public.booking_kind",
+				"e|enum|public.booking_kind",
+				"n|type|public.booking_kind"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "booking_status"],
+			"writes": [
+				"s|enum|public.booking_status",
+				"n|enum|public.booking_status",
+				"e|enum|public.booking_status",
+				"n|type|public.booking_status"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "bookings"],
+			"writes": [
+				"s|tbl|public.bookings",
+				"n|tbl|public.bookings",
+				"e|tbl|public.bookings",
+				"n|rel|public.bookings",
+				"n|type|public.bookings",
+				"n|rel|public.bookings_pkey",
+				"n|rel|public.bookings_signup_slug_key"
+			],
+			"reads": [
+				"n|sch|public",
+				"n|enum|public.booking_kind",
+				"n|enum|public.booking_status"
+			]
+		},
+		{
+			"statementType": "add_unique",
+			"statementTarget": ["table", "public", "space_layouts"],
+			"writes": [
+				"s|uq|public.space_layouts.space_layouts_id_space_id_unique",
+				"n|uq|public.space_layouts.space_layouts_id_space_id_unique",
+				"e|uq|public.space_layouts.space_layouts_id_space_id_unique",
+				"n|con|public.space_layouts.space_layouts_id_space_id_unique",
+				"n|rel|public.space_layouts_id_space_id_unique"
+			],
+			"reads": [
+				"n|tbl|public.space_layouts",
+				"n|sch|public",
+				"n|col|public.space_layouts.id",
+				"n|col|public.space_layouts.space_id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"bookings",
+				"bookings_user_id_idx"
+			],
+			"writes": [
+				"s|idx|public.bookings_user_id_idx",
+				"n|idx|public.bookings_user_id_idx",
+				"e|idx|public.bookings_user_id_idx",
+				"n|rel|public.bookings_user_id_idx"
+			],
+			"reads": [
+				"n|tbl|public.bookings",
+				"n|sch|public",
+				"n|col|public.bookings.user_id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "bookings"],
+			"writes": [
+				"s|fk|public.bookings.bookings_space_id_spaces_id_fkey",
+				"n|fk|public.bookings.bookings_space_id_spaces_id_fkey",
+				"e|fk|public.bookings.bookings_space_id_spaces_id_fkey",
+				"n|con|public.bookings.bookings_space_id_spaces_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.bookings",
+				"n|sch|public",
+				"n|tbl|public.spaces",
+				"n|sch|public",
+				"n|col|public.bookings.space_id",
+				"n|col|public.spaces.id",
+				"e|uniqueness|public.spaces.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "bookings"],
+			"writes": [
+				"s|fk|public.bookings.bookings_user_id_user_id_fkey",
+				"n|fk|public.bookings.bookings_user_id_user_id_fkey",
+				"e|fk|public.bookings.bookings_user_id_user_id_fkey",
+				"n|con|public.bookings.bookings_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.bookings",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.bookings.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "bookings"],
+			"writes": [
+				"s|fk|public.bookings.bookings_created_by_user_id_fkey",
+				"n|fk|public.bookings.bookings_created_by_user_id_fkey",
+				"e|fk|public.bookings.bookings_created_by_user_id_fkey",
+				"n|con|public.bookings.bookings_created_by_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.bookings",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.bookings.created_by",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "bookings"],
+			"writes": [
+				"s|fk|public.bookings.bookings_layout_of_space_fkey",
+				"n|fk|public.bookings.bookings_layout_of_space_fkey",
+				"e|fk|public.bookings.bookings_layout_of_space_fkey",
+				"n|con|public.bookings.bookings_layout_of_space_fkey"
+			],
+			"reads": [
+				"n|tbl|public.bookings",
+				"n|sch|public",
+				"n|tbl|public.space_layouts",
+				"n|sch|public",
+				"n|col|public.bookings.layout_id",
+				"n|col|public.bookings.space_id",
+				"n|col|public.space_layouts.id",
+				"n|col|public.space_layouts.space_id",
+				"e|uniqueness|public.space_layouts.id.space_id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "bookings",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "booking_kind",
+				"values": ["seat_term", "seat_day", "office", "room", "event"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "booking_status",
+				"values": [
+					"held",
+					"confirmed",
+					"checked_in",
+					"completed",
+					"no_show",
+					"cancelled"
+				],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "uuidv7()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "space_id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "user_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "walk_in_name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "walk_in_phone",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "kind",
+				"type": "booking_kind",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "starts_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "ends_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "period",
+				"type": "tstzrange",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": {
+					"as": "tstzrange(starts_at, ends_at, '[)')",
+					"type": "stored"
+				},
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "layout_id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "headcount",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "signup_slug",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "status",
+				"type": "booking_status",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": "'held'",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "price_lyd",
+				"type": "numeric(10,2)",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "cancel_reason",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "created_by",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "created_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "now()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_user_id_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "user_id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": null,
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_space_id_spaces_id_fkey",
+				"nameExplicit": false,
+				"columns": ["space_id"],
+				"schemaTo": "public",
+				"tableTo": "spaces",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_user_id_user_id_fkey",
+				"nameExplicit": false,
+				"columns": ["user_id"],
+				"schemaTo": "public",
+				"tableTo": "user",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_created_by_user_id_fkey",
+				"nameExplicit": false,
+				"columns": ["created_by"],
+				"schemaTo": "public",
+				"tableTo": "user",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_layout_of_space_fkey",
+				"nameExplicit": true,
+				"columns": ["layout_id", "space_id"],
+				"schemaTo": "public",
+				"tableTo": "space_layouts",
+				"columnsTo": ["id", "space_id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "space_layouts_id_space_id_unique",
+				"nameExplicit": true,
+				"columns": ["id", "space_id"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_signup_slug_key",
+				"nameExplicit": false,
+				"columns": ["signup_slug"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_ends_after_starts",
+				"value": "\"ends_at\" > \"starts_at\"",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_one_owner",
+				"value": "num_nonnulls(\"user_id\", \"walk_in_name\") = 1",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_walk_in_phone_needs_name",
+				"value": "\"walk_in_phone\" IS NULL OR \"walk_in_name\" IS NOT NULL",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_headcount_positive",
+				"value": "\"headcount\" IS NULL OR \"headcount\" > 0",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_signup_slug_events_only",
+				"value": "\"signup_slug\" IS NULL OR \"kind\" = 'event'",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "bookings",
+				"name": "bookings_price_not_negative",
+				"value": "\"price_lyd\" IS NULL OR \"price_lyd\" >= 0",
+				"entityType": "checks"
+			}
+		}
+	]
+}

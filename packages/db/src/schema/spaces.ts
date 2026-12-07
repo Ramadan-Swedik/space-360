@@ -18,7 +18,7 @@ export const uuidV7Pk = () => uuid("id").primaryKey().default(sql`uuidv7()`);
 
 // Money in LYD keeps two decimals. Drizzle returns numeric as a string, so
 // prices stay exact (no 0.1 + 0.2 surprises).
-const lyd = (name: string) => numeric(name, { precision: 10, scale: 2 });
+export const lyd = (name: string) => numeric(name, { precision: 10, scale: 2 });
 
 export const spaceKind = pgEnum("space_kind", [
 	"seat",
@@ -92,6 +92,8 @@ export const spaceLayouts = pgTable(
 	},
 	(t) => [
 		unique("space_layouts_space_id_name_unique").on(t.spaceId, t.name),
+		// Lets bookings check that a chosen layout belongs to the booked space.
+		unique("space_layouts_id_space_id_unique").on(t.id, t.spaceId),
 		check("space_layouts_capacity_positive", sql`${t.capacity} > 0`),
 	],
 );
