@@ -1,0 +1,719 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "e56a58f4-0c23-4762-bf23-846b8490aa52",
+	"prevIds": ["c5bc7181-c182-4513-a5d2-0915c3fffdc8"],
+	"footprints": [
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "space_kind"],
+			"writes": [
+				"s|enum|public.space_kind",
+				"n|enum|public.space_kind",
+				"e|enum|public.space_kind",
+				"n|type|public.space_kind"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "space_status"],
+			"writes": [
+				"s|enum|public.space_status",
+				"n|enum|public.space_status",
+				"e|enum|public.space_status",
+				"n|type|public.space_status"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "floors"],
+			"writes": [
+				"s|tbl|public.floors",
+				"n|tbl|public.floors",
+				"e|tbl|public.floors",
+				"n|rel|public.floors",
+				"n|type|public.floors",
+				"n|rel|public.floors_pkey",
+				"n|rel|public.floors_level_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "space_layouts"],
+			"writes": [
+				"s|tbl|public.space_layouts",
+				"n|tbl|public.space_layouts",
+				"e|tbl|public.space_layouts",
+				"n|rel|public.space_layouts",
+				"n|type|public.space_layouts",
+				"n|rel|public.space_layouts_pkey",
+				"n|rel|public.space_layouts_space_id_name_unique"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "spaces"],
+			"writes": [
+				"s|tbl|public.spaces",
+				"n|tbl|public.spaces",
+				"e|tbl|public.spaces",
+				"n|rel|public.spaces",
+				"n|type|public.spaces",
+				"n|rel|public.spaces_pkey",
+				"n|rel|public.spaces_code_key"
+			],
+			"reads": [
+				"n|sch|public",
+				"n|enum|public.space_kind",
+				"n|enum|public.space_status"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "spaces", "spaces_floor_id_idx"],
+			"writes": [
+				"s|idx|public.spaces_floor_id_idx",
+				"n|idx|public.spaces_floor_id_idx",
+				"e|idx|public.spaces_floor_id_idx",
+				"n|rel|public.spaces_floor_id_idx"
+			],
+			"reads": [
+				"n|tbl|public.spaces",
+				"n|sch|public",
+				"n|col|public.spaces.floor_id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "space_layouts"],
+			"writes": [
+				"s|fk|public.space_layouts.space_layouts_space_id_spaces_id_fkey",
+				"n|fk|public.space_layouts.space_layouts_space_id_spaces_id_fkey",
+				"e|fk|public.space_layouts.space_layouts_space_id_spaces_id_fkey",
+				"n|con|public.space_layouts.space_layouts_space_id_spaces_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.space_layouts",
+				"n|sch|public",
+				"n|tbl|public.spaces",
+				"n|sch|public",
+				"n|col|public.space_layouts.space_id",
+				"n|col|public.spaces.id",
+				"e|uniqueness|public.spaces.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "spaces"],
+			"writes": [
+				"s|fk|public.spaces.spaces_floor_id_floors_id_fkey",
+				"n|fk|public.spaces.spaces_floor_id_floors_id_fkey",
+				"e|fk|public.spaces.spaces_floor_id_floors_id_fkey",
+				"n|con|public.spaces.spaces_floor_id_floors_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.spaces",
+				"n|sch|public",
+				"n|tbl|public.floors",
+				"n|sch|public",
+				"n|col|public.spaces.floor_id",
+				"n|col|public.floors.id",
+				"e|uniqueness|public.floors.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "floors",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "space_layouts",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "spaces",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "space_kind",
+				"values": ["seat", "private_office", "meeting_room", "hall"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "space_status",
+				"values": ["available", "out_of_service"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "floors",
+				"name": "id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "uuidv7()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "floors",
+				"name": "name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "floors",
+				"name": "level",
+				"type": "smallint",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "floors",
+				"name": "map_svg_key",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "uuidv7()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "space_id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "capacity",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "uuidv7()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "floor_id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "code",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "kind",
+				"type": "space_kind",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "capacity",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "area_m2",
+				"type": "numeric(6,2)",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "hourly_price_lyd",
+				"type": "numeric(10,2)",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "half_day_price_lyd",
+				"type": "numeric(10,2)",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "day_price_lyd",
+				"type": "numeric(10,2)",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "status",
+				"type": "space_status",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": "'available'",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "map_x",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "map_y",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "map_w",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "map_h",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_floor_id_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "floor_id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": null,
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "space_layouts_space_id_spaces_id_fkey",
+				"nameExplicit": false,
+				"columns": ["space_id"],
+				"schemaTo": "public",
+				"tableTo": "spaces",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_floor_id_floors_id_fkey",
+				"nameExplicit": false,
+				"columns": ["floor_id"],
+				"schemaTo": "public",
+				"tableTo": "floors",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "floors",
+				"name": "floors_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "space_layouts_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "space_layouts_space_id_name_unique",
+				"nameExplicit": true,
+				"columns": ["space_id", "name"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "floors",
+				"name": "floors_level_key",
+				"nameExplicit": false,
+				"columns": ["level"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_code_key",
+				"nameExplicit": false,
+				"columns": ["code"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "space_layouts",
+				"name": "space_layouts_capacity_positive",
+				"value": "\"capacity\" > 0",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_capacity_positive",
+				"value": "\"capacity\" > 0",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_seat_holds_one",
+				"value": "\"kind\" <> 'seat' OR \"capacity\" = 1",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_area_positive",
+				"value": "\"area_m2\" IS NULL OR \"area_m2\" > 0",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "spaces",
+				"name": "spaces_prices_not_negative",
+				"value": "COALESCE(\"hourly_price_lyd\", 0) >= 0 AND COALESCE(\"half_day_price_lyd\", 0) >= 0 AND COALESCE(\"day_price_lyd\", 0) >= 0",
+				"entityType": "checks"
+			}
+		}
+	]
+}
