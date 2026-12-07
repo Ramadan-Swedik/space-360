@@ -122,6 +122,7 @@ space-360/
 - `bun run dev:web`: Start only the web application
 - `bun run dev:server`: Start only the server
 - `bun run check-types`: Check TypeScript types across all apps
+- `bun run test`: Run the tests. The database tests wipe the `_test` database and apply every migration again
 - `bun run db:generate`: Write a migration from schema changes
 - `bun run db:migrate`: Run database migrations
 - `bun run db:push`: Don't use it here; it skips the hand-written SQL migrations

@@ -1,0 +1,5 @@
+env = false
+
+[test]
+# Load DATABASE_URL through varlock, like drizzle.config.ts does.
+preload = ["varlock/auto-load"]
