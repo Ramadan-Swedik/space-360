@@ -1,0 +1,3 @@
+{
+  "extends": "@space-360/config/tsconfig.base.json"
+}
