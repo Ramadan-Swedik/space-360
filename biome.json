@@ -28,7 +28,9 @@
 			"!**/.source",
 			"!**/convex/_generated",
 			"!**/src/env.ts",
-			"!**/*.md"
+			"!**/*.md",
+			"!**/.claude",
+			"!skills-lock.json"
 		]
 	},
 	"formatter": {
