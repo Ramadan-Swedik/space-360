@@ -1,0 +1,99 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+360 Space is a coworking venue system: bookings, subscriptions, gate passes, events and printing. `docs/design.md` is the source of truth for what gets built: the data model, the rules and the build order. When the code and the design disagree, update `docs/design.md` in the same change. The venue is in Libya (UTC+2) and prices are in LYD.
+
+## Commands
+
+Bun workspaces + Turborepo. Run everything from the repo root unless noted.
+
+```sh
+bun install                 # also runs varlock codegen (src/env.ts in web, server, db)
+bun run dev                 # web on :3001, server on :3000
+bun run dev:server          # or dev:web
+bun run check-types
+bun biome check .           # lint + format check; `bun run check` writes the fixes
+bun run test                # db tests, then api tests
+```
+
+One test file or one test: run `bun test` inside the package.
+
+```sh
+cd packages/db && bun test src/test/bookings.test.ts
+cd packages/api && bun test -t "409"
+```
+
+Database:
+
+```sh
+bun run db:generate                                        # migration from schema changes
+cd packages/db && bun x drizzle-kit generate --custom --name <name>   # empty SQL migration to write by hand
+cd packages/db && bun x drizzle-kit migrate               # apply migrations
+bun run db:seed                                            # floors, spaces, layouts; safe to re-run
+bun run auth:generate                                      # regenerate packages/db/src/schema/auth.ts
+bun run env:generate                                       # after editing a .env.schema
+```
+
+- **Never use `db:push`.** It skips the hand-written SQL migrations (`btree_gist`, the `bookings_no_overlap` EXCLUDE constraint) and would drop them.
+- `bun run db:migrate` fails through turbo without a TTY ("Cannot run interactive task"). Use the `drizzle-kit migrate` line above.
+- Local setup (the `space360` role and the `space360` + `space360_test` databases) is in the README.
+
+## Architecture
+
+```
+apps/server     Hono on Bun: mounts Better Auth, oRPC (RPC + REST)
+apps/web        React + TanStack Router + TanStack Query, Vite, PWA
+packages/api    oRPC procedures and routers (no HTTP code)
+packages/auth   createAuth(): Better Auth with the Drizzle adapter
+packages/db     Drizzle schema, relations, migrations, seed, test helpers
+packages/ui     shared shadcn/ui components
+packages/config shared tsconfig
+```
+
+### One router, three entry points
+
+`packages/api/src/routers/index.ts` exports `appRouter`. `apps/server/src/index.ts` serves it in this order:
+
+1. `/api/auth/*` goes to Better Auth. It's registered first, so the `/api` handler never sees it.
+2. `/rpc` serves the RPC protocol. The web app uses it.
+3. `/api` serves REST through `OpenAPIHandler`. A procedure gets a REST route only when it declares `.route({ method, path })`, for example `POST /api/bookings` and `GET /api/health`. Docs are at `/api/docs` and the spec at `/api/spec.json`.
+
+The context is `{ session, db }`. `protectedProcedure` (in `packages/api/src/index.ts`) throws `UNAUTHORIZED` when there's no session user. Errors leave as `ORPCError` codes: `CONFLICT` becomes 409, `NOT_FOUND` 404, `BAD_REQUEST` 400, `SERVICE_UNAVAILABLE` 503.
+
+### The database enforces the rules
+
+Booking invariants live in PostgreSQL, not only in TypeScript:
+
+- `bookings.period` is a generated `tstzrange(starts_at, ends_at, '[)')`. It must be STORED, because PostgreSQL 18 makes generated columns VIRTUAL by default and those can't be indexed.
+- `bookings_no_overlap` is an `EXCLUDE USING gist` over `(space_id, period)` for active statuses (held, confirmed, checked_in). It's in a hand-written migration because Drizzle can't express it.
+- CHECK constraints cover one owner (a user or a walk-in name), positive headcount, sign-up slugs only on events and non-negative prices. A composite FK keeps a booking's layout tied to its own space.
+
+The API maps database errors to HTTP errors with `pgError()` from `@space-360/db/errors`. It walks `.cause` and returns `{ code, constraint }`. For example, `23P01` (exclusion) becomes 409 "already booked". When you add an invariant, add the constraint in a migration, then map its error code in the procedure.
+
+Import tables from `@space-360/db/schema/index`. Relations use Drizzle 1.0 relations v2: `defineRelationsPart` in `packages/db/src/relations.ts`.
+
+### Tests use a real database
+
+- Tests run against `<DATABASE_URL database>_test`. `freshTestDb()` in `packages/db/src/test/helpers.ts` drops the schema, applies every migration, and refuses any database not named `*_test`.
+- Both packages wipe the same test database, so turbo's `test` task depends on `^test`, which runs db before api. Don't run the two packages' tests at the same time.
+- API tests don't start a server. They call `new OpenAPIHandler(appRouter).handle(request, { prefix: "/api", context: { db, session } })` with a fake session.
+- Tests in a file share one database: clean up rows in `afterEach` so the EXCLUDE rule doesn't block later tests.
+
+### Environment (varlock)
+
+- `apps/server/.env.schema` is the main schema. `packages/db` and `packages/api` import `NODE_ENV` and `DATABASE_*` from it.
+- Values are sensitive by default. The leak guard kills any response containing a sensitive value, so anything that must appear in a response (like `BETTER_AUTH_URL` in the OpenAPI spec) needs `@public`.
+- `bunfig.toml` sets `env = false`, so Bun doesn't load `.env` itself. varlock does it, and tests preload `varlock/auto-load`.
+- The generated `src/env.ts` files are git-ignored and Biome skips them.
+
+### Web
+
+`apps/web/src/utils/orpc.ts` creates the oRPC client (RPCLink to `/rpc` with `credentials: "include"`), the `QueryClient` and `orpc = createTanstackQueryUtils(client)`. Use `orpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` / `.key()` rather than hand-written query keys. The router context is `{ orpc, queryClient }`. Routes under `routes/_auth/` are guarded by `authClient.getSession()` in `_auth/route.tsx`.
+
+Shared shadcn components go in `packages/ui`: `npx shadcn@latest add <name> -c packages/ui`. The shadcn agent skill is in `.claude/skills/shadcn`.
+
+## Conventions
+
+- Lefthook runs `biome check --write` on staged files before every commit. Biome ignores Markdown and `.claude/`.
+- One meaningful change per commit, and each commit leaves `check-types`, Biome and the tests green. Feature work goes on a branch, never straight to `main`.
