@@ -25,7 +25,8 @@
 			"passThroughEnv": ["*"]
 		},
 		"test": {
-			"cache": false
+			"cache": false,
+			"dependsOn": ["^test"]
 		},
 		"db:push": {
 			"cache": false,

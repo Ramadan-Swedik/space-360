@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
+import { pgError } from "../errors";
 import { relations } from "../relations";
 
 // The test database is always the app database's name plus "_test".
@@ -37,9 +38,8 @@ export async function freshTestDb() {
 
 export type TestDb = Awaited<ReturnType<typeof freshTestDb>>;
 
-// The PostgreSQL error code behind a failed query (Drizzle wraps it in
-// .cause), or undefined if the query worked. 23514 = a CHECK failed,
-// 23505 = a unique value repeated, 23P01 = an EXCLUDE rule (overlap).
+// The PostgreSQL error code a query fails with (see ../errors.ts), or
+// undefined if the query worked.
 export async function errorCodeOf(
 	query: PromiseLike<unknown>,
 ): Promise<string | undefined> {
@@ -47,13 +47,6 @@ export async function errorCodeOf(
 		await query;
 		return undefined;
 	} catch (error) {
-		let current: unknown = error;
-		while (current && typeof current === "object") {
-			if ("code" in current && typeof current.code === "string") {
-				return current.code;
-			}
-			current = "cause" in current ? current.cause : undefined;
-		}
-		return "not a database error";
+		return pgError(error)?.code ?? "not a database error";
 	}
 }

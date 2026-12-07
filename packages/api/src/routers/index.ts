@@ -1,11 +1,12 @@
 import type { RouterClient } from "@orpc/server";
 
-import { protectedProcedure, publicProcedure } from "../index";
+import { protectedProcedure } from "../index";
+import { bookingsRouter } from "./bookings";
+import { health } from "./health";
 
 export const appRouter = {
-	healthCheck: publicProcedure.handler(() => {
-		return "OK";
-	}),
+	bookings: bookingsRouter,
+	health,
 	privateData: protectedProcedure.handler(({ context }) => {
 		return {
 			message: "This is private",
