@@ -24,6 +24,9 @@
 			"persistent": true,
 			"passThroughEnv": ["*"]
 		},
+		"test": {
+			"cache": false
+		},
 		"db:push": {
 			"cache": false,
 			"interactive": true
@@ -35,6 +38,9 @@
 		"db:migrate": {
 			"cache": false,
 			"interactive": true
+		},
+		"db:seed": {
+			"cache": false
 		},
 		"db:studio": {
 			"cache": false,

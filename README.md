@@ -28,16 +28,29 @@ bun install
 
 ## Database Setup
 
-This project uses PostgreSQL with Drizzle ORM.
+This project uses PostgreSQL 18 with Drizzle ORM. It needs PostgreSQL 18 for the built-in `uuidv7()` and the `btree_gist` extension.
 
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
+1. As the `postgres` superuser, create the app's own user and two databases, one for the app and one for tests. The test database is always the app database's name plus `_test`:
 
-3. Apply the schema to your database:
+```sql
+CREATE ROLE space360 LOGIN PASSWORD 'choose-a-password';
+CREATE DATABASE space360 OWNER space360;
+CREATE DATABASE space360_test OWNER space360;
+```
+
+2. In `apps/server/.env`, set:
+
+```
+DATABASE_URL=postgresql://space360:choose-a-password@localhost:5432/space360
+```
+
+3. Apply the migrations:
 
 ```bash
-bun run db:push
+bun run db:migrate
 ```
+
+Use migrations, not `db:push`. Some rules are written by hand in SQL migrations (the `btree_gist` extension and the rule that stops two bookings overlapping), and `db:push` skips them.
 
 Then, run the development server:
 
@@ -109,9 +122,11 @@ space-360/
 - `bun run dev:web`: Start only the web application
 - `bun run dev:server`: Start only the server
 - `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:push`: Push schema changes to database
-- `bun run db:generate`: Generate database client/types
+- `bun run test`: Run the tests. The database tests wipe the `_test` database and apply every migration again
+- `bun run db:generate`: Write a migration from schema changes
 - `bun run db:migrate`: Run database migrations
+- `bun run db:seed`: Add the floors, desks, hall and roof meeting room. Safe to run again; it never overwrites the admin's edits
+- `bun run db:push`: Don't use it here; it skips the hand-written SQL migrations
 - `bun run db:studio`: Open database studio UI
 - `bun run check`: Run Biome formatting and linting
 - `cd apps/web && bun run generate-pwa-assets`: Generate PWA assets
