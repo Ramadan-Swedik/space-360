@@ -67,7 +67,7 @@ flowchart TB
         subgraph APP["API server · Hono on Bun · TypeScript"]
             direction LR
             AUTH["<b>Better Auth</b><br/>email + password · passkey · admin plugin<br/>roles: subscriber, org, reception, admin, gate"]
-            API["<b>oRPC</b> + Zod<br/>/api/bookings /api/gate/scan /api/scan-sync<br/>/api/proofs /api/payments /api/health /api/admin/*"]
+            API["<b>oRPC</b> + Zod<br/>/api/bookings /api/events /api/gate/scan /api/scan-sync<br/>/api/proofs /api/payments /api/health /api/admin/*"]
             SSE["<b>Live feeds</b> · Server-Sent Events<br/>reception list · open commands to the gate screen"]
             JOBS["<b>pg-boss jobs</b><br/>expiry-warning · expired · close-day · mark-no-shows<br/>release-holds · purge-event-signups · backups"]
         end

@@ -1,0 +1,80 @@
+// Input rules the API and the web forms share, so a form says no to exactly
+// what the server would. Only zod here: the browser imports this file.
+import z from "zod";
+
+// A Libyan mobile number typed any of the usual ways, as +2189XXXXXXXX:
+// "091 234 5678", "0912345678", "912345678", "+218 91 234 5678",
+// "00218912345678". Anything else is undefined.
+export function libyanMobile(typed: string): string | undefined {
+	const digits = typed.replace(/[\s\-().]/g, "");
+	const match = /^(?:\+218|00218|0)?(9\d{8})$/.exec(digits);
+	return match ? `+218${match[1]}` : undefined;
+}
+
+export const mobilePhone = z
+	.string()
+	.trim()
+	.min(1, "Write a phone number")
+	.transform((typed, ctx) => {
+		const phone = libyanMobile(typed);
+		if (!phone) {
+			ctx.addIssue({
+				code: "custom",
+				message: "A Libyan mobile number, like 091 234 5678",
+			});
+			return z.NEVER;
+		}
+		return phone;
+	});
+
+// The end of an open event's public page, /e/<slug>.
+export const signupSlug = z
+	.string()
+	.trim()
+	.toLowerCase()
+	.min(3, "At least 3 characters")
+	.max(40, "At most 40 characters")
+	.regex(
+		/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+		"Letters, numbers and single dashes, like tanmia-open-day",
+	);
+
+export const attendeeInput = z.object({
+	fullName: z
+		.string()
+		.trim()
+		.min(2, "Write the full name")
+		.max(100, "At most 100 characters"),
+	phone: mobilePhone,
+});
+
+// An organizer's list. One person per number, compared after the numbers
+// are put in one form, so "091…" and "+21891…" are the same person.
+export const attendeeList = z
+	.array(attendeeInput)
+	.max(500, "At most 500 people")
+	.superRefine(
+		(list, ctx) => {
+			const firstRow = new Map<string, number>();
+			// Also runs while other people on the list have errors (see when),
+			// so a person whose number didn't parse is skipped here.
+			(list as unknown[]).forEach((person, row) => {
+				const typed = (person as { phone?: unknown } | undefined)?.phone;
+				const phone =
+					typeof typed === "string" ? libyanMobile(typed) : undefined;
+				if (!phone) return;
+				const first = firstRow.get(phone);
+				if (first === undefined) {
+					firstRow.set(phone, row);
+					return;
+				}
+				ctx.addIssue({
+					code: "custom",
+					message: `Already on the list (person ${first + 1})`,
+					path: [row, "phone"],
+				});
+			});
+		},
+		// Every problem with a pasted list at once, not one round at a time.
+		{ when: (payload) => Array.isArray(payload.value) },
+	);
