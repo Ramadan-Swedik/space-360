@@ -6,31 +6,31 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  server: {
-    port: 3001,
-  },
-  resolve: {
-    tsconfigPaths: true,
-  },
-  plugins: [
-    varlockVitePlugin({ ssrInjectMode: "auto-load" }),
-    tailwindcss(),
-    tanstackRouter({
-      target: "react",
-      autoCodeSplitting: true,
-    }),
-    react(),
-    VitePWA({
-      registerType: "autoUpdate",
-      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"] },
-      manifest: {
-        name: "space-360",
-        short_name: "space-360",
-        description: "space-360 - PWA Application",
-        theme_color: "#0c0c0c",
-      },
-      pwaAssets: { disabled: false, config: true },
-      devOptions: { enabled: true },
-    }),
-  ],
+	server: {
+		port: 3001,
+	},
+	resolve: {
+		tsconfigPaths: true,
+	},
+	plugins: [
+		varlockVitePlugin({ ssrInjectMode: "auto-load" }),
+		tailwindcss(),
+		tanstackRouter({
+			target: "react",
+			autoCodeSplitting: true,
+		}),
+		react(),
+		VitePWA({
+			registerType: "autoUpdate",
+			workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"] },
+			manifest: {
+				name: "space-360",
+				short_name: "space-360",
+				description: "space-360 - PWA Application",
+				theme_color: "#0c0c0c",
+			},
+			pwaAssets: { disabled: false, config: true },
+			devOptions: { enabled: true },
+		}),
+	],
 });
