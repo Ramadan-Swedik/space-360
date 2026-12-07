@@ -14,7 +14,7 @@ bun run dev                 # web on :3001, server on :3000
 bun run dev:server          # or dev:web
 bun run check-types
 bun biome check .           # lint + format check; `bun run check` writes the fixes
-bun run test                # db tests, then api tests
+bun run test                # db, then api, then web tests
 ```
 
 One test file or one test: run `bun test` inside the package.
@@ -89,7 +89,16 @@ Import tables from `@space-360/db/schema/index`. Relations use Drizzle 1.0 relat
 
 ### Web
 
-`apps/web/src/utils/orpc.ts` creates the oRPC client (RPCLink to `/rpc` with `credentials: "include"`), the `QueryClient` and `orpc = createTanstackQueryUtils(client)`. Use `orpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` / `.key()` rather than hand-written query keys. The router context is `{ orpc, queryClient }`. Routes under `routes/_auth/` are guarded by `authClient.getSession()` in `_auth/route.tsx`.
+`apps/web/src/utils/orpc.ts` creates the oRPC client (RPCLink to `/rpc` with `credentials: "include"`), the `QueryClient` (from `lib/query-client.ts`) and `orpc = createTanstackQueryUtils(client)`. Use `orpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` / `.key()` rather than hand-written query keys. The router context is `{ orpc, queryClient }`. Routes under `routes/_auth/` are guarded by `authClient.getSession()` in `_auth/route.tsx`.
+
+Server state:
+
+- Server data lives only in the TanStack Query cache. UI state that should survive a reload (like the day on `/book`) goes in the URL search params.
+- Each domain has `features/<domain>/queries.ts` (its keys and query options) and `mutations.ts` (its writes). Route loaders prefetch with `void queryClient.prefetchQuery(...)` so each section shows its own loading state.
+- Render a query through `QueryState` (`components/query-state.tsx`): loading, error, empty, background refresh and stale data all look the same everywhere.
+- A write invalidates the narrowest keys it touches: a booking refreshes the boards of the Libya dates it covers plus `mine`, never `bookingKeys.all()`. `refreshBookingsTouching` does this.
+- Optimistic only where the server nearly always says yes (cancelling a held booking). Booking waits for the server, which decides whether the slot is free; a 409 is a normal answer. An optimistic rollback puts back only its own item, and the refetch waits for the last overlapping mutation.
+- Web tests (`cd apps/web && bun test`) use a real `QueryClient` and `MutationObserver`. They `mock.module("@/env", ...)` because varlock's env only exists in the Vite build.
 
 Shared shadcn components go in `packages/ui`: `npx shadcn@latest add <name> -c packages/ui`. The shadcn agent skill is in `.claude/skills/shadcn`.
 
