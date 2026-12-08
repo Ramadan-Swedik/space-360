@@ -1,3 +1,4 @@
+import { latinDigits } from "@space-360/api/inputs";
 import { Button } from "@space-360/ui/components/button";
 import { Checkbox } from "@space-360/ui/components/checkbox";
 import { Input } from "@space-360/ui/components/input";
@@ -271,7 +272,8 @@ export function HeadcountField({
 					autoComplete="off"
 					className="w-16 text-center"
 					value={control.value}
-					onChange={(event) => control.change(event.target.value)}
+					// "٤٠" from an Arabic keyboard shows, and counts, as 40.
+					onChange={(event) => control.change(latinDigits(event.target.value))}
 				/>
 				<Button
 					type="button"

@@ -2,11 +2,19 @@
 // what the server would. Only zod here: the browser imports this file.
 import z from "zod";
 
+// Digits as 0-9. An Arabic keyboard types Arabic-Indic digits (٠١٢…٩)
+// and a Persian one Eastern Arabic-Indic (۰۱۲…۹); both mean the same.
+export function latinDigits(text: string): string {
+	return text.replace(/[٠-٩۰-۹]/g, (digit) =>
+		String((digit.codePointAt(0) as number) & 0xf),
+	);
+}
+
 // A Libyan mobile number typed any of the usual ways, as +2189XXXXXXXX:
 // "091 234 5678", "0912345678", "912345678", "+218 91 234 5678",
-// "00218912345678". Anything else is undefined.
+// "00218912345678", "٠٩١ ٢٣٤ ٥٦٧٨". Anything else is undefined.
 export function libyanMobile(typed: string): string | undefined {
-	const digits = typed.replace(/[\s\-().]/g, "");
+	const digits = latinDigits(typed).replace(/[\s\-().]/g, "");
 	const match = /^(?:\+218|00218|0)?(9\d{8})$/.exec(digits);
 	return match ? `+218${match[1]}` : undefined;
 }

@@ -377,3 +377,13 @@ test("closing the sign-up page drops its link's problem, so the event can be boo
 		expect.stringMatching(/^Main hall is held for your event, /),
 	]);
 });
+
+test("a count typed in Arabic-Indic digits is read as a number", async () => {
+	const user = renderForm();
+	await pickHall(user, theatre);
+	const count = screen.getByLabelText("How many people");
+	await user.type(count, "٤٠");
+	expect(count).toHaveProperty("value", "40");
+	await user.click(screen.getByRole("button", { name: "One more" }));
+	expect(count).toHaveProperty("value", "41");
+});

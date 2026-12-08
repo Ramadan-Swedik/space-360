@@ -218,6 +218,10 @@ test("Libyan mobile numbers are read the usual ways", () => {
 		"912345678",
 		"+218 91 234 5678",
 		"00218-91-234-5678",
+		// Arabic keyboards type Arabic-Indic digits, Persian ones Eastern.
+		"٠٩١ ٢٣٤ ٥٦٧٨",
+		"+٢١٨ ٩١ ٢٣٤ ٥٦٧٨",
+		"۰۹۱۲۳۴۵۶۷۸",
 	]) {
 		expect(libyanMobile(typed)).toBe("+218912345678");
 	}
