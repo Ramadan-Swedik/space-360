@@ -30,6 +30,15 @@ export function stableSchema<TValues>(
 	};
 }
 
+// A message is a key and its params ("hallSeats", { count: 64 }): the
+// same key with another count says something else.
 const sameMessages = (a: StandardSchemaV1Issue[], b: StandardSchemaV1Issue[]) =>
 	a.length === b.length &&
-	a.every((issue, index) => issue.message === b[index]?.message);
+	a.every(
+		(issue, index) =>
+			issue.message === b[index]?.message &&
+			JSON.stringify(paramsOf(issue)) === JSON.stringify(paramsOf(b[index])),
+	);
+
+const paramsOf = (issue: StandardSchemaV1Issue | undefined) =>
+	issue && "params" in issue ? issue.params : undefined;

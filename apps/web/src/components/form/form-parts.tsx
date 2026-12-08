@@ -14,6 +14,10 @@ import {
 	useState,
 } from "react";
 
+import { useTranslation } from "react-i18next";
+
+import { sayIssue } from "@/i18n/say";
+
 import { useFormContext } from "./context";
 import { clearServerErrors, fieldId, visibleErrors } from "./errors";
 
@@ -84,6 +88,8 @@ const sameList = (a: string[], b: string[]) =>
 // be found again from the landmarks list.
 export function ErrorSummary({ title = "Fix these to continue" }) {
 	const form = useFormContext();
+	// Re-render on a language change, so the problems are worded again.
+	useTranslation();
 	const failed = useContext(FailedSubmits);
 	const titleId = useId();
 	const box = useRef<HTMLElement>(null);
@@ -99,7 +105,9 @@ export function ErrorSummary({ title = "Fix these to continue" }) {
 				}
 			}
 			for (const error of state.errors) {
-				if (typeof error === "string") list.push(`\0${error}`);
+				// The server's refusals about the form as a whole.
+				const text = sayIssue(error);
+				if (text) list.push(`\0${text}`);
 			}
 			return list;
 		},

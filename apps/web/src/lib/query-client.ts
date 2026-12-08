@@ -2,6 +2,9 @@ import { ORPCError } from "@orpc/client";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { i18n } from "@/i18n";
+import { sayIssue } from "@/i18n/say";
+
 // A 4xx answer (bad input, signed out, not found, taken) is the same the
 // second time, so only network failures and 5xx are retried.
 export function shouldRetry(failureCount: number, error: unknown) {
@@ -9,12 +12,35 @@ export function shouldRetry(failureCount: number, error: unknown) {
 	return failureCount < 2;
 }
 
-// What to tell a person. The server's own messages are already written for
-// people ("This space is already booked for that time"); anything else is a
-// network failure, which the browser words as "Failed to fetch".
+export type Message = { message: string; params?: Record<string, unknown> };
+
+// The app's words for a refusal that has none of its own, by status.
+const BY_STATUS: Record<number, string> = {
+	400: "errors.badInput",
+	401: "errors.signedOut",
+	403: "errors.notAllowed",
+	404: "errors.notFound",
+};
+
+// What to tell a person, as a message to word in their language. The
+// server's refusals carry a key and params ("spaceHolds", { count: 14 });
+// oRPC's own ("Unauthorized") are worded by status; anything that isn't an
+// ORPCError is a network failure, which the browser words "Failed to fetch".
+export function errorMessage(error: unknown): Message {
+	if (!(error instanceof ORPCError)) return { message: "errors.network" };
+	const params = (
+		error.data as { params?: Record<string, unknown> } | undefined
+	)?.params;
+	if (i18n.exists(error.message, params)) {
+		return { message: error.message, params };
+	}
+	if (error.status >= 500) return { message: "errors.server" };
+	return { message: BY_STATUS[error.status] ?? error.message };
+}
+
+// The same, worded now in the current language.
 export function describeError(error: unknown): string {
-	if (error instanceof ORPCError) return error.message;
-	return "Can't reach the server. Check the connection and try again.";
+	return sayIssue(errorMessage(error)) ?? "";
 }
 
 export function createQueryClient() {

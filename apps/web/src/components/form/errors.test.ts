@@ -3,6 +3,8 @@ import { ORPCError } from "@orpc/client";
 import { type AnyFormApi, FieldApi, FormApi } from "@tanstack/react-form";
 import z from "zod";
 
+import { sayIssue } from "@/i18n/say";
+
 import {
 	clearServerErrors,
 	clearServerErrorsAfterChange,
@@ -119,8 +121,9 @@ function eventForm() {
 const refusal = (issues: { message: string; path: PropertyKey[] }[]) =>
 	new ORPCError("CONFLICT", { message: "Refused", data: { issues } });
 
+// The server's answer on a field, as the person reads it.
 const serverError = (form: AnyFormApi, name: string) =>
-	form.getFieldMeta(name)?.errorMap.onServer;
+	sayIssue(form.getFieldMeta(name)?.errorMap.onServer);
 
 test("a refusal lands on the field it names, renamed to the form's own", () => {
 	const { form } = eventForm();
@@ -154,11 +157,11 @@ test("what names no field here, or a failure without issues, goes on the form", 
 		form,
 		refusal([{ message: "Pick a plan first", path: ["plan"] }]),
 	);
-	expect(form.state.errorMap.onServer).toBe("Pick a plan first");
+	expect(sayIssue(form.state.errorMap.onServer)).toBe("Pick a plan first");
 
 	const offline = eventForm().form;
 	showServerErrors(offline, new TypeError("Failed to fetch"));
-	expect(offline.state.errorMap.onServer).toBe(
+	expect(sayIssue(offline.state.errorMap.onServer)).toBe(
 		"Can't reach the server. Check the connection and try again.",
 	);
 });

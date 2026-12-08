@@ -1,5 +1,5 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { ORPCError } from "@orpc/server";
+import { refusal } from "@space-360/api/field-error";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -131,9 +131,7 @@ test("a room asks how many people, up to what it holds", async () => {
 
 test("a slot someone else took: the server's answer is in the summary, which takes focus", async () => {
 	create = () => {
-		throw new ORPCError("CONFLICT", {
-			message: "This space is already booked for that time",
-		});
+		throw refusal("CONFLICT", "spaceTaken");
 	};
 	const user = renderForm();
 	await pick(user, seat);

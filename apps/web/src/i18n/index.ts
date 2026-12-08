@@ -1,3 +1,4 @@
+import { apiWords } from "@space-360/api/messages";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
@@ -39,11 +40,18 @@ i18n.on("languageChanged", (language) => {
 });
 
 void i18n.use(initReactI18next).init({
-	resources: { ar: { web: ar }, en: { web: en } },
+	// "api": what the server can say (packages/api/src/messages.ts). Its
+	// refusals carry those keys, so they're looked up there when the app's
+	// own words don't have them.
+	resources: {
+		ar: { web: ar, api: apiWords.ar },
+		en: { web: en, api: apiWords.en },
+	},
 	lng: savedLanguage(),
 	fallbackLng: "ar",
 	defaultNS: "web",
-	ns: ["web"],
+	fallbackNS: "api",
+	ns: ["web", "api"],
 	// React escapes what it renders.
 	interpolation: { escapeValue: false },
 	initAsync: false,

@@ -249,11 +249,7 @@ test("a submit pressed while a check is still out waits for its answer", async (
 
 test("the server's refusal lands on From and stays until something it's about changes", async () => {
 	create = () => {
-		throw fieldError(
-			"CONFLICT",
-			["when", "startsAt"],
-			"The hall is booked for part of that time",
-		);
+		throw fieldError("CONFLICT", ["when", "startsAt"], "hallTaken");
 	};
 	const user = renderForm();
 	await pickHall(user, theatre);

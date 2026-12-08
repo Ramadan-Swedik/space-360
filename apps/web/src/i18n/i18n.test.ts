@@ -65,3 +65,28 @@ describe("the language", () => {
 		expect(currentLanguage()).toBe("ar");
 	});
 });
+
+describe("saying a message", () => {
+	test("the server's keys are worded in the current language, counts too", async () => {
+		const { say } = await import("./say");
+		expect(say("spaceTaken")).toBe(
+			"This space is already booked for that time",
+		);
+		expect(say("spaceHolds", { count: 14 })).toBe(
+			"This space holds at most 14 people",
+		);
+		await setLanguage("ar");
+		expect(say("spaceTaken")).toBe("هذه المساحة محجوزة في ذلك الوقت");
+		expect(say("spaceHolds", { count: 14 })).toBe(
+			"تتسع هذه المساحة لـ 14 شخصًا على الأكثر",
+		);
+		expect(say("spaceHolds", { count: 2 })).toBe(
+			"تتسع هذه المساحة لشخصين على الأكثر",
+		);
+	});
+
+	test("text that isn't a key is shown as it came", async () => {
+		const { say } = await import("./say");
+		expect(say("Invalid email or password")).toBe("Invalid email or password");
+	});
+});

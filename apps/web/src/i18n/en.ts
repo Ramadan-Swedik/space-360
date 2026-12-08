@@ -34,6 +34,14 @@ export const en = {
 		connected: "Connected",
 		disconnected: "Can't reach the server",
 	},
+	errors: {
+		network: "Can't reach the server. Check the connection and try again.",
+		signedOut: "You're signed out. Sign in and try again.",
+		notAllowed: "This isn't open to your account.",
+		notFound: "It isn't there any more.",
+		badInput: "Something in the form isn't right.",
+		server: "The server ran into a problem. Try again in a moment.",
+	},
 	dashboard: {
 		title: "Dashboard",
 		welcome: "Welcome, {{name}}",
