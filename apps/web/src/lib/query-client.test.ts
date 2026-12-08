@@ -1,8 +1,11 @@
 import { expect, mock, test } from "bun:test";
 import { ORPCError } from "@orpc/client";
 
+// Module mocks last for the whole test run, so the rest of toast stays
+// real for the other files.
+const { toast } = await import("sonner");
 const toastError = mock((_message: string, _options: { id: string }) => {});
-mock.module("sonner", () => ({ toast: { error: toastError } }));
+mock.module("sonner", () => ({ toast: { ...toast, error: toastError } }));
 
 const { createQueryClient, describeError, shouldRetry } = await import(
 	"./query-client"

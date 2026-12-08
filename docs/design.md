@@ -67,7 +67,7 @@ flowchart TB
         subgraph APP["API server · Hono on Bun · TypeScript"]
             direction LR
             AUTH["<b>Better Auth</b><br/>email + password · passkey · admin plugin<br/>roles: subscriber, org, reception, admin, gate"]
-            API["<b>oRPC</b> + Zod<br/>/api/bookings /api/gate/scan /api/scan-sync<br/>/api/proofs /api/payments /api/health /api/admin/*"]
+            API["<b>oRPC</b> + Zod<br/>/api/bookings /api/events /api/gate/scan /api/scan-sync<br/>/api/proofs /api/payments /api/health /api/admin/*"]
             SSE["<b>Live feeds</b> · Server-Sent Events<br/>reception list · open commands to the gate screen"]
             JOBS["<b>pg-boss jobs</b><br/>expiry-warning · expired · close-day · mark-no-shows<br/>release-holds · purge-event-signups · backups"]
         end
@@ -416,7 +416,7 @@ erDiagram
         uuid id PK
         uuid booking_id FK
         text full_name "blanked 90 days after the event"
-        text phone "UNIQUE with booking_id: one sign-up per number"
+        text phone "+218…, UNIQUE with booking_id: one sign-up per number"
         text email
         jsonb answers "the other fields of Tanmia's form"
         text source "org_list or public_form"
@@ -426,6 +426,7 @@ erDiagram
         timestamptz checked_in_at "ticked by event staff"
         text checked_in_by FK
         timestamptz purged_at
+        timestamptz created_at
     }
     devices {
         uuid id PK

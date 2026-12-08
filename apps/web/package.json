@@ -35,10 +35,14 @@
 		"zod": "catalog:"
 	},
 	"devDependencies": {
+		"@happy-dom/global-registrator": "^21.0.4",
 		"@space-360/config": "workspace:*",
 		"@tanstack/react-query-devtools": "^5.107.1",
 		"@tanstack/react-router-devtools": "^1.167.3",
 		"@tanstack/router-plugin": "^1.169.0",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/react": "^16.3.3",
+		"@testing-library/user-event": "^14.6.14",
 		"@types/bun": "catalog:",
 		"@types/node": "^26.6.6",
 		"@types/react": "catalog:",

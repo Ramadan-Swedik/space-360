@@ -100,6 +100,16 @@ Server state:
 - Optimistic only where the server nearly always says yes (cancelling a held booking). Booking waits for the server, which decides whether the slot is free; a 409 is a normal answer. An optimistic rollback puts back only its own item, and the refetch waits for the last overlapping mutation.
 - Web tests (`cd apps/web && bun test`) use a real `QueryClient` and `MutationObserver`. They `mock.module("@/env", ...)` because varlock's env only exists in the Vite build.
 
+Forms (TanStack Form, the kit in `components/form/`):
+
+- Build every form with the kit: `useAppForm` and `withFieldGroup` from `@/components/form`, the controls as `field.<Control>`, and `form.Form`, `form.ErrorSummary` and `form.SubmitButton` inside `form.AppForm`. A new kind of input becomes a control in `controls.tsx` that is built on `useFieldControl` and `FieldShell`. Don't wire labels and errors by hand. `features/events/event-form.tsx` is the full example.
+- Sync rules go in one zod schema, `validators: { onChange: stableSchema(schema) }`, kept in the feature's `form-values.ts` with its tests. Share the API's rules from `@space-360/api/inputs`. Field-level validators are only for async checks (`onChangeAsync` + `onChangeAsyncDebounceMs`), and they read through `queryClient.fetchQuery`, so the cache answers repeats.
+- When errors show: schema errors after the field is left or the form submitted, async answers and server refusals at once.
+- A refusal from the server goes through `showServerErrors(formApi, error, renames)`. It puts each `data.issues` path on its field (`fieldError()` in the API makes them) and anything else on the form. The refusal stays until its own field, a parent of it, or a field it listens to (`onChangeListenTo`) changes.
+- Subscribe narrowly: use `useSelector(form.store, (s) => one value)`, never the whole state (`useStore` is deprecated). The event form's test counts renders per field.
+- Gotchas the kit handles, so keep them: a plain schema hands every errored field a new array on each keystroke, which re-renders all of them (`stableSchema` keeps unchanged ones). form-core silently drops a first submit while an async check is pending (`useAppForm` sets `canSubmitWhenInvalid`, so a submit waits for the checks instead).
+- Component tests render the real form against `fakeServer()` (`src/test/fake-server.ts`: the real oRPC wire, with your handlers, installed as `globalThis.fetch`), in happy-dom with Testing Library. `mock.module` lasts for the whole run, so mock a module's full surface and don't rely on load order.
+
 Shared shadcn components go in `packages/ui`: `npx shadcn@latest add <name> -c packages/ui`. The shadcn agent skill is in `.claude/skills/shadcn`.
 
 ## Conventions
