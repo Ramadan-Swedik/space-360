@@ -6,6 +6,7 @@ import {
 } from "@space-360/ui/components/empty";
 import { cn } from "@space-360/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { QueryState } from "@/components/query-state";
 import { groupByFloor } from "@/features/spaces/floors";
@@ -20,6 +21,7 @@ import { bookingQueries, type DayBooking } from "./queries";
 export function SpaceBoard({ date }: { date: string }) {
 	const spaces = useQuery(spaceQueries.list());
 	const day = useQuery(bookingQueries.day(date));
+	const { t } = useTranslation();
 
 	return (
 		<QueryState
@@ -29,10 +31,8 @@ export function SpaceBoard({ date }: { date: string }) {
 			empty={
 				<Empty className="border">
 					<EmptyHeader>
-						<EmptyTitle>No spaces yet</EmptyTitle>
-						<EmptyDescription>
-							The admin adds the venue's floors and spaces.
-						</EmptyDescription>
+						<EmptyTitle>{t("board.noSpaces")}</EmptyTitle>
+						<EmptyDescription>{t("board.noSpacesHint")}</EmptyDescription>
 					</EmptyHeader>
 				</Empty>
 			}
@@ -71,6 +71,7 @@ function Floors({ spaces, taken }: { spaces: Space[]; taken: DayBooking[] }) {
 
 function SpaceRow({ space, taken }: { space: Space; taken: DayBooking[] }) {
 	const outOfService = space.status === "out_of_service";
+	const { t } = useTranslation();
 	return (
 		<li
 			className={cn(
@@ -84,11 +85,13 @@ function SpaceRow({ space, taken }: { space: Space; taken: DayBooking[] }) {
 				<span className="text-muted-foreground"> · {space.capacity}</span>
 			</span>
 			{outOfService ? (
-				<span className="text-xs">Out of service</span>
+				<span className="text-xs">{t("board.outOfService")}</span>
 			) : taken.length === 0 ? (
-				<span className="text-muted-foreground text-xs">Free all day</span>
+				<span className="text-muted-foreground text-xs">
+					{t("board.freeAllDay")}
+				</span>
 			) : (
-				<ul className="flex flex-wrap gap-1" aria-label="Taken">
+				<ul className="flex flex-wrap gap-1" aria-label={t("board.taken")}>
 					{taken.map((booking) => (
 						<li
 							key={booking.id}
@@ -101,7 +104,9 @@ function SpaceRow({ space, taken }: { space: Space; taken: DayBooking[] }) {
 						>
 							{formatLibyaTime(booking.startsAt)}–
 							{formatLibyaTime(booking.endsAt)}
-							{booking.mine && <span className="sr-only"> (yours)</span>}
+							{booking.mine && (
+								<span className="sr-only"> {t("board.yours")}</span>
+							)}
 						</li>
 					))}
 				</ul>

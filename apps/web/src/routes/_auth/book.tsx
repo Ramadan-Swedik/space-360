@@ -2,6 +2,7 @@ import { Button } from "@space-360/ui/components/button";
 import { Input } from "@space-360/ui/components/input";
 import { createFileRoute } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import z from "zod";
 
 import { BookingForm } from "@/features/bookings/booking-form";
@@ -35,26 +36,28 @@ function BookPage() {
 	const navigate = Route.useNavigate();
 	const today = libyaDate();
 	const goTo = (next: string) => navigate({ search: { date: next } });
+	const { t } = useTranslation();
 
 	return (
 		<main className="container mx-auto grid max-w-4xl content-start gap-8 px-4 py-6">
 			<header className="flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<h1 className="text-2xl font-semibold">Book a space</h1>
+					<h1 className="text-2xl font-semibold">{t("book.title")}</h1>
 					<p className="text-muted-foreground text-sm">{formatDay(date)}</p>
 				</div>
 				<div className="flex items-center gap-1">
 					<Button
 						size="icon"
 						variant="outline"
-						aria-label="Previous day"
+						aria-label={t("book.previousDay")}
 						onClick={() => goTo(addDays(date, -1))}
 					>
-						<ChevronLeft />
+						{/* Back is to the right in Arabic. */}
+						<ChevronLeft className="rtl:rotate-180" />
 					</Button>
 					<Input
 						type="date"
-						aria-label="Day"
+						aria-label={t("book.day")}
 						className="w-40"
 						value={date}
 						onChange={(event) => {
@@ -64,38 +67,38 @@ function BookPage() {
 					<Button
 						size="icon"
 						variant="outline"
-						aria-label="Next day"
+						aria-label={t("book.nextDay")}
 						onClick={() => goTo(addDays(date, 1))}
 					>
-						<ChevronRight />
+						<ChevronRight className="rtl:rotate-180" />
 					</Button>
 					<Button
 						variant="outline"
 						disabled={date === today}
 						onClick={() => goTo(today)}
 					>
-						Today
+						{t("book.today")}
 					</Button>
 				</div>
 			</header>
 
 			<section aria-labelledby="book-title">
 				<h2 id="book-title" className="mb-2 font-medium">
-					Book
+					{t("book.bookHeading")}
 				</h2>
 				<BookingForm key={date} date={date} />
 			</section>
 
 			<section aria-labelledby="board-title">
 				<h2 id="board-title" className="mb-2 font-medium">
-					Spaces
+					{t("book.spacesHeading")}
 				</h2>
 				<SpaceBoard date={date} />
 			</section>
 
 			<section aria-labelledby="mine-title">
 				<h2 id="mine-title" className="mb-2 font-medium">
-					My bookings
+					{t("book.mineHeading")}
 				</h2>
 				<MyBookings />
 			</section>

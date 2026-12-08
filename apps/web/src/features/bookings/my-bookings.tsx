@@ -7,6 +7,7 @@ import {
 } from "@space-360/ui/components/empty";
 import { cn } from "@space-360/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { QueryState } from "@/components/query-state";
 import { formatSlot } from "@/lib/libya-time";
@@ -15,17 +16,9 @@ import { describeError } from "@/lib/query-client";
 import { useCancelBooking } from "./mutations";
 import { bookingQueries, type MyBooking } from "./queries";
 
-const STATUS_LABEL: Record<MyBooking["status"], string> = {
-	held: "Held, not paid",
-	confirmed: "Paid",
-	checked_in: "Checked in",
-	completed: "Done",
-	no_show: "No-show",
-	cancelled: "Cancelled",
-};
-
 export function MyBookings() {
 	const mine = useQuery(bookingQueries.mine());
+	const { t } = useTranslation();
 
 	return (
 		<QueryState
@@ -34,10 +27,8 @@ export function MyBookings() {
 			empty={
 				<Empty className="border">
 					<EmptyHeader>
-						<EmptyTitle>No upcoming bookings</EmptyTitle>
-						<EmptyDescription>
-							Bookings you make show here until they end.
-						</EmptyDescription>
+						<EmptyTitle>{t("mine.none")}</EmptyTitle>
+						<EmptyDescription>{t("mine.noneHint")}</EmptyDescription>
 					</EmptyHeader>
 				</Empty>
 			}
@@ -56,6 +47,8 @@ export function MyBookings() {
 // Each row has its own cancel, so a refusal shows on the row it's about.
 function BookingRow({ booking }: { booking: MyBooking }) {
 	const cancel = useCancelBooking();
+	// Also re-renders the row's dates on a language change.
+	const { t } = useTranslation();
 	const cancelled = booking.status === "cancelled";
 	const slot = formatSlot(booking.startsAt, booking.endsAt);
 	return (
@@ -72,22 +65,25 @@ function BookingRow({ booking }: { booking: MyBooking }) {
 				<span className="text-muted-foreground"> · {booking.space.name}</span>
 			</span>
 			<span className={cn("text-xs", cancelled && "line-through")}>
-				{STATUS_LABEL[booking.status]}
+				{t(`mine.status.${booking.status}`)}
 			</span>
 			{/* Free to cancel while held; once paid, only reception changes it. */}
 			{booking.status === "held" && (
 				<Button
 					size="sm"
 					variant="outline"
-					aria-label={`Cancel ${booking.space.code}, ${slot}`}
+					aria-label={t("mine.cancelLabel", {
+						space: booking.space.code,
+						slot,
+					})}
 					onClick={() => cancel.mutate({ id: booking.id })}
 				>
-					Cancel
+					{t("mine.cancel")}
 				</Button>
 			)}
 			{cancel.error && (
 				<p role="alert" className="text-destructive w-full text-xs">
-					Couldn't cancel: {describeError(cancel.error)}
+					{t("mine.cancelFailed", { reason: describeError(cancel.error) })}
 				</p>
 			)}
 		</li>
