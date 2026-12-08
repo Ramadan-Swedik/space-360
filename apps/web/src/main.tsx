@@ -1,3 +1,6 @@
+// First: the language and the page direction are set before anything renders.
+import "./i18n";
+
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import ReactDOM from "react-dom/client";
