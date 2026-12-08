@@ -44,5 +44,5 @@ export const { withForm, withFieldGroup } = kit;
 export const useAppForm: typeof kit.useAppForm = (options) =>
 	kit.useAppForm({ canSubmitWhenInvalid: true, ...options });
 
-export { showServerErrors } from "./errors";
+export { showFormError, showServerErrors } from "./errors";
 export { stableSchema } from "./stable-schema";

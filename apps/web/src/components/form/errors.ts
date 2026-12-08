@@ -131,6 +131,12 @@ export function showServerErrors(
 	if (formMessage) form.setErrorMap({ onServer: formMessage });
 }
 
+// A refusal about the form as a whole, from a server that isn't the API
+// (Better Auth): shown in the error summary, worded when shown.
+export function showFormError(form: AnyFormApi, message: Message) {
+	form.setErrorMap({ onServer: message });
+}
+
 // Every submit asks the server again, so its earlier answers go first.
 export function clearServerErrors(form: AnyFormApi) {
 	for (const [name, meta] of Object.entries(form.state.fieldMeta)) {
