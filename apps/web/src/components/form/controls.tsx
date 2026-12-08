@@ -10,6 +10,7 @@ import {
 import { cn } from "@space-360/ui/lib/utils";
 import { Minus, Plus } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { groupByFloor } from "@/features/spaces/floors";
 import type { Space } from "@/features/spaces/queries";
@@ -91,6 +92,7 @@ export function SpaceField({
 	placeholder,
 }: ShellProps & { spaces: Space[] | undefined; placeholder: string }) {
 	const control = useFieldControl<string>();
+	const { t } = useTranslation();
 	return (
 		<FieldShell
 			control={control}
@@ -106,7 +108,7 @@ export function SpaceField({
 				onChange={(event) => control.change(event.target.value)}
 			>
 				<NativeSelectOption value="" disabled>
-					{spaces ? placeholder : "Loading spaces…"}
+					{spaces ? placeholder : t("form.loadingSpaces")}
 				</NativeSelectOption>
 				{groupByFloor(spaces ?? []).map(([floor, floorSpaces]) => (
 					<NativeSelectOptGroup key={floor} label={floor}>
@@ -118,8 +120,11 @@ export function SpaceField({
 									value={space.id}
 									disabled={closed}
 								>
-									{space.code} · {space.name}
-									{closed ? " (out of service)" : ""}
+									{closed
+										? t("form.outOfService", {
+												space: `${space.code} · ${space.name}`,
+											})
+										: `${space.code} · ${space.name}`}
 								</NativeSelectOption>
 							);
 						})}
@@ -138,9 +143,10 @@ export function LayoutField({
 	hint,
 	className,
 	layouts,
-	placeholder = "Pick a layout",
+	placeholder,
 }: ShellProps & { layouts: Layout[] | undefined; placeholder?: string }) {
 	const control = useFieldControl<string>();
+	const { t } = useTranslation();
 	return (
 		<FieldShell
 			control={control}
@@ -155,10 +161,15 @@ export function LayoutField({
 				disabled={!layouts?.length}
 				onChange={(event) => control.change(event.target.value)}
 			>
-				<NativeSelectOption value="">{placeholder}</NativeSelectOption>
+				<NativeSelectOption value="">
+					{placeholder ?? t("form.pickLayout")}
+				</NativeSelectOption>
 				{layouts?.map((layout) => (
 					<NativeSelectOption key={layout.id} value={layout.id}>
-						{layout.name} · seats {layout.capacity}
+						{t("form.layoutSeats", {
+							layout: layout.name,
+							count: layout.capacity,
+						})}
 					</NativeSelectOption>
 				))}
 			</NativeSelect>
@@ -234,6 +245,7 @@ export function HeadcountField({
 	max,
 }: ShellProps & { max?: number }) {
 	const control = useFieldControl<string>();
+	const { t } = useTranslation();
 	const count = /^\d+$/.test(control.value) ? Number(control.value) : 0;
 	const atLeast = count <= 1;
 	const atMost = max !== undefined && count >= max;
@@ -258,7 +270,7 @@ export function HeadcountField({
 					type="button"
 					variant="outline"
 					size="icon"
-					aria-label="One fewer"
+					aria-label={t("form.oneFewer")}
 					aria-controls={control.id}
 					aria-disabled={atLeast || undefined}
 					className={cn(atLeast && "opacity-50")}
@@ -279,7 +291,7 @@ export function HeadcountField({
 					type="button"
 					variant="outline"
 					size="icon"
-					aria-label="One more"
+					aria-label={t("form.oneMore")}
 					aria-controls={control.id}
 					aria-disabled={atMost || undefined}
 					className={cn(atMost && "opacity-50")}

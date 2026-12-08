@@ -63,15 +63,18 @@ export function createQueryClient() {
 				// older data stays on screen, needs a toast. One toast per
 				// query, so a failing refetch interval doesn't stack them.
 				if (query.state.data === undefined) return;
-				toast.error(`Couldn't refresh: ${describeError(error)}`, {
-					id: query.queryHash,
-					action: {
-						label: "Retry",
-						onClick: () => {
-							query.invalidate();
+				toast.error(
+					i18n.t("query.refreshFailedToast", { reason: describeError(error) }),
+					{
+						id: query.queryHash,
+						action: {
+							label: i18n.t("query.retry"),
+							onClick: () => {
+								query.invalidate();
+							},
 						},
 					},
-				});
+				);
 			},
 		}),
 	});

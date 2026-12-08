@@ -16,6 +16,7 @@ import {
 
 import { useTranslation } from "react-i18next";
 
+import { i18n } from "@/i18n";
 import { sayIssue } from "@/i18n/say";
 
 import { useFormContext } from "./context";
@@ -86,10 +87,10 @@ const sameList = (a: string[], b: string[]) =>
 // order of the page. It takes focus, so a screen reader hears the problems
 // and a keyboard user is one Tab from the first. A named region, so it can
 // be found again from the landmarks list.
-export function ErrorSummary({ title = "Fix these to continue" }) {
+export function ErrorSummary({ title }: { title?: string }) {
 	const form = useFormContext();
 	// Re-render on a language change, so the problems are worded again.
-	useTranslation();
+	const { t } = useTranslation();
 	const failed = useContext(FailedSubmits);
 	const titleId = useId();
 	const box = useRef<HTMLElement>(null);
@@ -146,7 +147,7 @@ export function ErrorSummary({ title = "Fix these to continue" }) {
 			className="border-destructive grid gap-2 border p-3 outline-none focus-visible:ring-2"
 		>
 			<p id={titleId} className="text-destructive text-sm font-medium">
-				{title}
+				{title ?? t("form.fixThese")}
 			</p>
 			<ul className="grid gap-1 text-sm">
 				{items.map(({ entry, id, message, element }) => (
@@ -161,8 +162,7 @@ export function ErrorSummary({ title = "Fix these to continue" }) {
 									element.focus();
 								}}
 							>
-								{describeField(element)}
-								{message}
+								{describeField(element, message)}
 							</a>
 						) : (
 							message
@@ -182,9 +182,9 @@ function pageOrder(a: Element | null, b: Element | null) {
 		: 1;
 }
 
-// "Person 4, Phone: " from the field's label and the group it sits in
-// ("Hall: " once, when the group and the field share a name).
-function describeField(element: HTMLElement) {
+// "Person 4, Phone: <problem>" from the field's label and the group it sits
+// in ("Hall: " once, when the group and the field share a name).
+function describeField(element: HTMLElement, problem: string) {
 	const label =
 		(element as HTMLInputElement).labels?.[0]?.textContent ??
 		element.getAttribute("aria-label");
@@ -192,5 +192,9 @@ function describeField(element: HTMLElement) {
 		.closest("fieldset")
 		?.querySelector("legend")?.textContent;
 	const parts = [...new Set([group, label].filter(Boolean))];
-	return parts.length > 0 ? `${parts.join(", ")}: ` : "";
+	if (parts.length === 0) return problem;
+	return i18n.t("form.fieldAndProblem", {
+		field: parts.join(i18n.t("form.listSeparator")),
+		problem,
+	});
 }
