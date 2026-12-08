@@ -2,27 +2,9 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import type { AppRouterClient } from "@space-360/api/routers/index";
-import { QueryCache, QueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 import { ENV } from "../env";
-
-export function createQueryClient() {
-	return new QueryClient({
-		queryCache: new QueryCache({
-			onError: (error, query) => {
-				toast.error(`Error: ${error.message}`, {
-					action: {
-						label: "retry",
-						onClick: () => {
-							query.invalidate();
-						},
-					},
-				});
-			},
-		}),
-	});
-}
+import { createQueryClient } from "../lib/query-client";
 
 export const queryClient = createQueryClient();
 

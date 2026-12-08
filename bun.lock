@@ -67,6 +67,7 @@
         "@tanstack/react-query-devtools": "^5.107.1",
         "@tanstack/react-router-devtools": "^1.167.3",
         "@tanstack/router-plugin": "^1.169.0",
+        "@types/bun": "catalog:",
         "@types/node": "^26.6.6",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
@@ -87,6 +88,7 @@
         "@orpc/zod": "catalog:",
         "@space-360/auth": "workspace:*",
         "@space-360/db": "workspace:*",
+        "drizzle-orm": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {

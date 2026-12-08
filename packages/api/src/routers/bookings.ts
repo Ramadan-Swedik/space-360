@@ -1,9 +1,14 @@
 import { ORPCError } from "@orpc/server";
 import { pgError } from "@space-360/db/errors";
 import { bookings } from "@space-360/db/schema/bookings";
+import { and, eq } from "drizzle-orm";
 import z from "zod";
 
 import { protectedProcedure } from "../index";
+import { libyaDay } from "../libya-time";
+
+// The statuses that hold a space: the same list bookings_no_overlap counts.
+const HOLDS_THE_SPACE = ["held", "confirmed", "checked_in"] as const;
 
 // What a booking of each kind of space is called (docs/design.md, bookings).
 // A subscriber's fixed seat (seat_term) comes with the subscription, not here.
@@ -32,6 +37,75 @@ export const createBookingInput = z
 	});
 
 export const bookingsRouter = {
+	// What's taken on one day, for the booking board. It never says who
+	// booked: only whether it's the caller's own booking.
+	day: protectedProcedure
+		.route({
+			method: "GET",
+			path: "/bookings",
+			summary: "A day's taken slots",
+			description:
+				"The bookings that hold a space for any part of a Libyan calendar day (00:00 to 24:00, UTC+2), soonest first. Cancelled, completed and no-show bookings are left out.",
+			tags: ["Bookings"],
+		})
+		.input(z.object({ date: z.iso.date() }))
+		.handler(async ({ input, context }) => {
+			const { start, end } = libyaDay(input.date);
+			const rows = await context.db.query.bookings.findMany({
+				columns: {
+					id: true,
+					spaceId: true,
+					startsAt: true,
+					endsAt: true,
+					status: true,
+					userId: true,
+				},
+				where: {
+					status: { in: [...HOLDS_THE_SPACE] },
+					startsAt: { lt: end },
+					endsAt: { gt: start },
+				},
+				orderBy: { startsAt: "asc" },
+			});
+			return rows.map(({ userId, ...booking }) => ({
+				...booking,
+				mine: userId === context.session.user.id,
+			}));
+		}),
+
+	// The caller's bookings that haven't ended yet, cancelled ones included
+	// so a customer sees that a cancel went through.
+	mine: protectedProcedure
+		.route({
+			method: "GET",
+			path: "/bookings/mine",
+			summary: "My upcoming bookings",
+			description:
+				"The signed-in customer's bookings that haven't ended, soonest first, with the space's code and name.",
+			tags: ["Bookings"],
+		})
+		.handler(async ({ context }) => {
+			return context.db.query.bookings.findMany({
+				columns: {
+					id: true,
+					kind: true,
+					status: true,
+					startsAt: true,
+					endsAt: true,
+					headcount: true,
+					priceLyd: true,
+				},
+				with: {
+					space: { columns: { id: true, code: true, name: true } },
+				},
+				where: {
+					userId: context.session.user.id,
+					endsAt: { gt: new Date() },
+				},
+				orderBy: { startsAt: "asc" },
+			});
+		}),
+
 	create: protectedProcedure
 		.route({
 			method: "POST",
@@ -113,5 +187,53 @@ export const bookingsRouter = {
 				}
 				throw error;
 			}
+		}),
+
+	// Cancelling is free while the booking is only held (docs/design.md,
+	// bookings). Once it's paid there are no refunds, so only reception
+	// changes it.
+	cancel: protectedProcedure
+		.route({
+			method: "POST",
+			path: "/bookings/{id}/cancel",
+			summary: "Cancel a held booking",
+			description:
+				"Frees the space. Only the customer's own booking, and only while it's held (not paid). Cancelling a cancelled booking again answers 200, so a retry is safe.",
+			tags: ["Bookings"],
+		})
+		.input(z.object({ id: z.uuid() }))
+		.handler(async ({ input, context }) => {
+			const { db, session } = context;
+			const result = { id: bookings.id, status: bookings.status };
+
+			// One statement, so a booking paid a moment ago can't be cancelled.
+			const [cancelled] = await db
+				.update(bookings)
+				.set({ status: "cancelled", cancelReason: "Cancelled by the customer" })
+				.where(
+					and(
+						eq(bookings.id, input.id),
+						eq(bookings.userId, session.user.id),
+						eq(bookings.status, "held"),
+					),
+				)
+				.returning(result);
+			if (cancelled) return cancelled;
+
+			const booking = await db.query.bookings.findFirst({
+				columns: { id: true, status: true },
+				// Someone else's booking is a 404, so ids can't be probed.
+				where: { id: input.id, userId: session.user.id },
+			});
+			if (!booking) {
+				throw new ORPCError("NOT_FOUND", { message: "No such booking" });
+			}
+			if (booking.status === "cancelled") return booking;
+			throw new ORPCError("CONFLICT", {
+				message:
+					booking.status === "confirmed" || booking.status === "checked_in"
+						? "This booking is paid, so only reception can change it"
+						: "This booking is already over",
+			});
 		}),
 };
