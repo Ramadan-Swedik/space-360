@@ -1,0 +1,485 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "48acaa00-2345-4e4e-b459-b65760cef86b",
+	"prevIds": ["1c5f9746-20b8-4807-97ac-9c7102612ef5"],
+	"footprints": [
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "attendee_source"],
+			"writes": [
+				"s|enum|public.attendee_source",
+				"n|enum|public.attendee_source",
+				"e|enum|public.attendee_source",
+				"n|type|public.attendee_source"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_enum",
+			"statementTarget": ["enum", "public", "attendee_status"],
+			"writes": [
+				"s|enum|public.attendee_status",
+				"n|enum|public.attendee_status",
+				"e|enum|public.attendee_status",
+				"n|type|public.attendee_status"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "booking_attendees"],
+			"writes": [
+				"s|tbl|public.booking_attendees",
+				"n|tbl|public.booking_attendees",
+				"e|tbl|public.booking_attendees",
+				"n|rel|public.booking_attendees",
+				"n|type|public.booking_attendees",
+				"n|rel|public.booking_attendees_pkey",
+				"n|rel|public.booking_attendees_one_per_phone"
+			],
+			"reads": [
+				"n|sch|public",
+				"n|enum|public.attendee_source",
+				"n|enum|public.attendee_status"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "booking_attendees"],
+			"writes": [
+				"s|fk|public.booking_attendees.booking_attendees_booking_id_bookings_id_fkey",
+				"n|fk|public.booking_attendees.booking_attendees_booking_id_bookings_id_fkey",
+				"e|fk|public.booking_attendees.booking_attendees_booking_id_bookings_id_fkey",
+				"n|con|public.booking_attendees.booking_attendees_booking_id_bookings_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.booking_attendees",
+				"n|sch|public",
+				"n|tbl|public.bookings",
+				"n|sch|public",
+				"n|col|public.booking_attendees.booking_id",
+				"n|col|public.bookings.id",
+				"e|uniqueness|public.bookings.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "booking_attendees"],
+			"writes": [
+				"s|fk|public.booking_attendees.booking_attendees_user_id_user_id_fkey",
+				"n|fk|public.booking_attendees.booking_attendees_user_id_user_id_fkey",
+				"e|fk|public.booking_attendees.booking_attendees_user_id_user_id_fkey",
+				"n|con|public.booking_attendees.booking_attendees_user_id_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.booking_attendees",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.booking_attendees.user_id",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "booking_attendees"],
+			"writes": [
+				"s|fk|public.booking_attendees.booking_attendees_approved_by_user_id_fkey",
+				"n|fk|public.booking_attendees.booking_attendees_approved_by_user_id_fkey",
+				"e|fk|public.booking_attendees.booking_attendees_approved_by_user_id_fkey",
+				"n|con|public.booking_attendees.booking_attendees_approved_by_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.booking_attendees",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.booking_attendees.approved_by",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "booking_attendees"],
+			"writes": [
+				"s|fk|public.booking_attendees.booking_attendees_checked_in_by_user_id_fkey",
+				"n|fk|public.booking_attendees.booking_attendees_checked_in_by_user_id_fkey",
+				"e|fk|public.booking_attendees.booking_attendees_checked_in_by_user_id_fkey",
+				"n|con|public.booking_attendees.booking_attendees_checked_in_by_user_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.booking_attendees",
+				"n|sch|public",
+				"n|tbl|public.user",
+				"n|sch|public",
+				"n|col|public.booking_attendees.checked_in_by",
+				"n|col|public.user.id",
+				"e|uniqueness|public.user.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "booking_attendees",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "attendee_source",
+				"values": ["org_list", "public_form"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "attendee_status",
+				"values": ["invited", "approved", "rejected"],
+				"entityType": "enums"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "uuidv7()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "full_name",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "phone",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "email",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "answers",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "source",
+				"type": "attendee_source",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "user_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "status",
+				"type": "attendee_status",
+				"typeSchema": "public",
+				"notNull": true,
+				"dimensions": 0,
+				"default": "'invited'",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "approved_by",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "checked_in_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "checked_in_by",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "purged_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "created_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "now()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_booking_id_bookings_id_fkey",
+				"nameExplicit": false,
+				"columns": ["booking_id"],
+				"schemaTo": "public",
+				"tableTo": "bookings",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_user_id_user_id_fkey",
+				"nameExplicit": false,
+				"columns": ["user_id"],
+				"schemaTo": "public",
+				"tableTo": "user",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "SET NULL",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_approved_by_user_id_fkey",
+				"nameExplicit": false,
+				"columns": ["approved_by"],
+				"schemaTo": "public",
+				"tableTo": "user",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_checked_in_by_user_id_fkey",
+				"nameExplicit": false,
+				"columns": ["checked_in_by"],
+				"schemaTo": "public",
+				"tableTo": "user",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "RESTRICT",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_one_per_phone",
+				"nameExplicit": true,
+				"columns": ["booking_id", "phone"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_named_until_purged",
+				"value": "\"purged_at\" IS NOT NULL OR (\"full_name\" IS NOT NULL AND \"phone\" IS NOT NULL)",
+				"entityType": "checks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "booking_attendees",
+				"name": "booking_attendees_phone_international",
+				"value": "\"phone\" IS NULL OR \"phone\" ~ '^\\+[1-9][0-9]{7,14}$'",
+				"entityType": "checks"
+			}
+		}
+	]
+}

@@ -26,6 +26,7 @@ test("every migration applies to an empty database", async () => {
 			"spaces",
 			"space_layouts",
 			"bookings",
+			"booking_attendees",
 		]),
 	);
 

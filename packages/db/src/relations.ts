@@ -12,6 +12,7 @@ const venueRelations = defineRelationsPart(
 		spaces: schema.spaces,
 		spaceLayouts: schema.spaceLayouts,
 		bookings: schema.bookings,
+		bookingAttendees: schema.bookingAttendees,
 	},
 	(r) => ({
 		floors: {
@@ -45,6 +46,17 @@ const venueRelations = defineRelationsPart(
 			layout: r.one.spaceLayouts({
 				from: r.bookings.layoutId,
 				to: r.spaceLayouts.id,
+			}),
+			attendees: r.many.bookingAttendees({
+				from: r.bookings.id,
+				to: r.bookingAttendees.bookingId,
+			}),
+		},
+		bookingAttendees: {
+			booking: r.one.bookings({
+				from: r.bookingAttendees.bookingId,
+				to: r.bookings.id,
+				optional: false,
 			}),
 		},
 	}),

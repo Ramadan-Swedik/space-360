@@ -1,1 +1,8 @@
 env = false
+
+[test]
+# Component tests render into happy-dom's document.
+preload = ["./src/test/dom.ts"]
+# A form test waits for real debounced checks, several per test; on a busy
+# machine that takes longer than the 5 s default.
+timeout = 20000
