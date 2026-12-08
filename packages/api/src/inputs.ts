@@ -27,13 +27,14 @@ export const mobilePhone = z
 		return phone;
 	});
 
-// The end of an open event's public page, /e/<slug>.
+// The end of an open event's public page, /e/<slug>. A link that's too
+// short or too long gets that one message (abort), not also the next.
 export const signupSlug = z
 	.string()
 	.trim()
 	.toLowerCase()
-	.min(3, "At least 3 characters")
-	.max(40, "At most 40 characters")
+	.min(3, { message: "At least 3 characters", abort: true })
+	.max(40, { message: "At most 40 characters", abort: true })
 	.regex(
 		/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
 		"Letters, numbers and single dashes, like tanmia-open-day",

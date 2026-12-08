@@ -7,6 +7,7 @@ export default function Header() {
 	const links = [
 		{ to: "/", label: "Home" },
 		{ to: "/book", label: "Book" },
+		{ to: "/org", label: "Events" },
 		{ to: "/dashboard", label: "Dashboard" },
 	] as const;
 
