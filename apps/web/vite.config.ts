@@ -24,9 +24,12 @@ export default defineConfig({
 			registerType: "autoUpdate",
 			workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"] },
 			manifest: {
-				name: "space-360",
-				short_name: "space-360",
-				description: "space-360 - PWA Application",
+				// Arabic first, like the app (index.html).
+				name: "360 Space",
+				short_name: "360 Space",
+				description: "احجز مقعدًا أو غرفة أو قاعة في 360 Space",
+				lang: "ar",
+				dir: "rtl",
 				theme_color: "#0c0c0c",
 			},
 			pwaAssets: { disabled: false, config: true },
