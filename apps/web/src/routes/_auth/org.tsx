@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
 import { bookingQueries } from "@/features/bookings/queries";
 import { EventForm } from "@/features/events/event-form";
@@ -16,13 +17,12 @@ export const Route = createFileRoute("/_auth/org")({
 });
 
 function OrgPage() {
+	const { t } = useTranslation();
 	return (
 		<main className="container mx-auto grid max-w-3xl content-start gap-6 px-4 py-6">
 			<header>
-				<h1 className="text-2xl font-semibold">Book a hall for an event</h1>
-				<p className="text-muted-foreground text-sm">
-					Pick the hall and the time, say how many are coming, and add who.
-				</p>
+				<h1 className="text-2xl font-semibold">{t("events.title")}</h1>
+				<p className="text-muted-foreground text-sm">{t("events.intro")}</p>
 			</header>
 			<EventForm date={libyaDate()} />
 		</main>

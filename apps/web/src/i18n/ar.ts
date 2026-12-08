@@ -1,5 +1,9 @@
 import type { Messages } from "./messages";
 
+// U+2066…U+2069 keep a link or a number with spaces in it ("091 234
+// 5678") reading left to right inside an Arabic sentence.
+const ltr = (text: string) => `⁦${text}⁩`;
+
 // The web app's words in Arabic, the first language. Same keys as en.ts.
 export const ar: Messages = {
 	app: {
@@ -114,6 +118,60 @@ export const ar: Messages = {
 			no_show: "لم يحضر",
 			cancelled: "ملغى",
 		},
+	},
+	events: {
+		title: "احجز قاعة لفعالية",
+		intro: "اختر القاعة والوقت، واذكر عدد الحضور، وأضف أسماءهم.",
+		hallLegend: "القاعة",
+		hall: "القاعة",
+		pickHall: "اختر قاعة",
+		layout: "الترتيب",
+		pickLayout: "اختر الترتيب",
+		pickHallFirst: "اختر القاعة أولًا",
+		whenLegend: "الموعد",
+		day: "اليوم",
+		pickDay: "اختر يومًا",
+		from: "من",
+		to: "إلى",
+		hallDayLoading: "جارٍ تحميل حجوزات القاعة في ذلك اليوم…",
+		hallDayFree: "لا حجوزات في هذه القاعة ذلك اليوم.",
+		hallDayBooked: "محجوزة ذلك اليوم: {{times}}",
+		hallBusy: "القاعة محجوزة {{time}} ذلك اليوم",
+		headcount: "عدد الحضور",
+		howMany: "كم عدد الحضور؟",
+		wholeNumber: "عدد صحيح من الأشخاص",
+		atLeastOne: "شخص واحد على الأقل",
+		listOverHeadcount:
+			"عدد من في القائمة ({{listed}}) أكبر من عدد الحضور ({{headcount}})",
+		signupLegend: "صفحة التسجيل",
+		open: "فعالية مفتوحة: يسجّل الناس في صفحة عامة",
+		openHint: "اتركها مغلقة إن كانت لديك قائمتك.",
+		link: "رابط الصفحة",
+		linkHint: `يسجّل الناس في ${ltr("/e/")} متبوعًا بهذا، مثل ${ltr("/e/tanmia-open-day")}`,
+		booking: "جارٍ حجز القاعة…",
+		submit: "احجز القاعة",
+		held: "{{hall}} محجوزة لفعاليتك، {{slot}}",
+	},
+	attendees: {
+		legend: "الحضور",
+		hint: "اختياري: يوافق المسؤول على القائمة قبل الفعالية.",
+		person: "الشخص {{number}}",
+		fullName: "الاسم الكامل",
+		phone: "الهاتف",
+		remove: "حذف الشخص {{number}}",
+		removed: "حُذف الشخص {{number}}. في القائمة {{left}}.",
+		add: "أضف شخصًا",
+		paste: "الصق قائمة",
+		pasteLabel: "شخص في كل سطر: الاسم ورقم الهاتف، من جدول أو رسالة",
+		pasteExample: `سلمى علي، ${ltr("091 234 5678")}\nعمر صالح\t${ltr("092 345 6789")}`,
+		addPasted: "أضف إلى القائمة",
+		noneFound: "لم نجد أسماء أو أرقامًا في النص الملصق.",
+		added_zero: "لم يُضف أحد من القائمة الملصقة.",
+		added_one: "أُضيف شخص واحد من القائمة الملصقة.",
+		added_two: "أُضيف شخصان من القائمة الملصقة.",
+		added_few: "أُضيف {{count}} أشخاص من القائمة الملصقة.",
+		added_many: "أُضيف {{count}} شخصًا من القائمة الملصقة.",
+		added_other: "أُضيف {{count}} شخص من القائمة الملصقة.",
 	},
 	errors: {
 		network: "تعذّر الوصول إلى الخادم. تحقّق من الاتصال وحاول مرة أخرى.",
