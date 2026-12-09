@@ -2,6 +2,9 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import type { Database } from "@space-360/db";
 import * as schema from "@space-360/db/schema/auth";
 import { betterAuth } from "better-auth";
+import { createAccessControl } from "better-auth/plugins/access";
+import { admin } from "better-auth/plugins/admin";
+import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
 
 export type AuthConfig = {
 	BETTER_AUTH_URL: string;
@@ -20,6 +23,16 @@ export const SESSION_DAYS = 30;
 // Sign-in tries per IP per minute, so a password can't be guessed by
 // trying many.
 export const SIGN_IN_TRIES_PER_MINUTE = 10;
+
+// What each role may do through Better Auth's own admin endpoints
+// (/api/auth/admin/*): only an admin lists people, sets roles or bans.
+// What staff may do in the app is checked by the API (staffProcedure).
+const ac = createAccessControl(defaultStatements);
+const roles = {
+	subscriber: ac.newRole({ user: [], session: [] }),
+	reception: ac.newRole({ user: [], session: [] }),
+	admin: adminAc,
+};
 
 export function createAuth(
 	env: AuthConfig,
@@ -61,9 +74,14 @@ export function createAuth(
 				httpOnly: true,
 			},
 		},
-		plugins: [],
+		plugins: [
+			// A role on every account. Sign-up can't set it: everyone starts
+			// as a subscriber.
+			admin({ ac, roles, defaultRole: "subscriber", adminRoles: ["admin"] }),
+		],
 	});
 }
 
 export type Auth = ReturnType<typeof createAuth>;
 export type Session = Auth["$Infer"]["Session"];
+export { isRole, ROLES, type Role, STAFF_ROLES } from "./roles";

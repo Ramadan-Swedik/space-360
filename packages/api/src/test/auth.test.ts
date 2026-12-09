@@ -19,7 +19,8 @@ afterAll(async () => {
 });
 beforeEach(async () => {
 	await db.execute(sql`DELETE FROM "user"`);
-	// A new instance each test: the try counter starts at zero.
+	// A new instance each test, from its own address: Better Auth's try
+	// counters are kept per address.
 	auth = realAuth(db);
 });
 
@@ -64,9 +65,44 @@ test(`after ${SIGN_IN_TRIES_PER_MINUTE} sign-in tries in a minute, the next from
 			{ ip },
 		);
 	for (let n = 0; n < SIGN_IN_TRIES_PER_MINUTE; n++) {
-		expect((await tryOnce("10.0.0.7")).status).toBe(401);
+		expect((await tryOnce("10.9.0.7")).status).toBe(401);
 	}
-	expect((await tryOnce("10.0.0.7")).status).toBe(429);
+	expect((await tryOnce("10.9.0.7")).status).toBe(429);
 	// Another address isn't held up by this one.
-	expect((await tryOnce("10.0.0.8")).status).toBe(401);
+	expect((await tryOnce("10.9.0.8")).status).toBe(401);
+});
+
+test("everyone who signs up is a subscriber; a sign-up asking for a role is refused", async () => {
+	const asking = await auth.post("/sign-up/email", { ...salma, role: "admin" });
+	expect(asking.status).toBe(400);
+	expect(((await asking.json()) as { code: string }).code).toBe(
+		"FIELD_NOT_ALLOWED",
+	);
+
+	expect((await auth.post("/sign-up/email", salma)).status).toBe(200);
+	const rows = await db.execute<{ role: string }>(
+		sql`SELECT role FROM "user" WHERE email = ${salma.email}`,
+	);
+	expect(rows.rows).toEqual([{ role: "subscriber" }]);
+});
+
+test("a subscriber can't make anyone staff through Better Auth's admin endpoints", async () => {
+	const signedUp = await auth.post("/sign-up/email", salma);
+	const cookie = signedUp.headers.get("set-cookie")?.split(";")[0] ?? "";
+	const { id } = ((await signedUp.json()) as { user: { id: string } }).user;
+	const response = await auth.post(
+		"/admin/set-role",
+		{ userId: id, role: "admin" },
+		{ cookie },
+	);
+	expect(response.status).toBe(403);
+});
+
+test("the database refuses a role the venue doesn't have", async () => {
+	await auth.post("/sign-up/email", salma);
+	const promote = async () =>
+		db.execute(
+			sql`UPDATE "user" SET role = 'owner' WHERE email = ${salma.email}`,
+		);
+	await expect(promote()).rejects.toThrow();
 });
