@@ -158,6 +158,10 @@ sequenceDiagram
 
 **ID choice:** `uuid` (v7) for our tables, made by PostgreSQL 18's own `uuidv7()`. It's ordered by time so inserts stay fast, and it can't be guessed in a URL. Better Auth's own tables keep its `text` ids.
 
+**Login choice: sessions, not JWTs.** The cookie holds a Better Auth session id, and the session lives in the database, so a ban or a sign-out ends it at once (reception's block needs that). A JWT would save one database read per request, but it stays valid until it expires, whatever we do.
+- The cookie is HttpOnly, Secure and SameSite=Lax. A login lasts 30 days, renewed while it's used; staff pages ask staff to sign in again after 8 hours. Sign-in takes 10 tries a minute per address.
+- 401 means we don't know who you are (no session, an expired one, a forged cookie); 403 means we know you, and you're not allowed. Staff accounts are made on the server (`bun run staff:set`), never by signing up.
+
 **Check-in choice: the phone scans the gate.** The client left check-in open. Here is why this fits:
 - **No biometrics.** The owner unlocks the passkey on their own phone with a PIN or fingerprint. The fingerprint never leaves the phone, and we never see it. The client ruled out face and fingerprint, and many subscribers, especially women, won't share them.
 - **Nothing to forward.** The phone holds no code, so a screenshot of the app is useless.
@@ -608,5 +612,6 @@ What doesn't work offline: new bookings, receipt uploads and payments. The recep
 | One backup a night | Hourly on the server, nightly off it | A crash could lose a whole day of payments |
 | Turnstile and relay on the venue Wi-Fi | Their own Wi-Fi, relay password on, cloud off | Anyone on the same Wi-Fi could have opened the turnstile |
 | Hosting not decided against Cloudflare | Libyan Spider VPS | LYD billing, data in Libya, long-running jobs and live feeds |
+| The starter's login cookie, SameSite=None, no limit on tries | SameSite=Lax, 30-day login, staff asked again after 8 h, 10 sign-in tries a minute | Another site could post to us with the cookie, and a desk laptop left signed in stayed open for a month |
 
 **Still open:** where the 22 m² and two 19 m² offices go (the 2nd floor has room for the four 30 m² ones), and the fields of Tanmia's event form.
