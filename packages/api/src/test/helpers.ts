@@ -1,5 +1,5 @@
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
-import type { Session } from "@space-360/auth";
+import type { Role, Session } from "@space-360/auth";
 import type { TestDb } from "@space-360/db/test/helpers";
 
 import { appRouter } from "../routers/index";
@@ -8,10 +8,19 @@ import { appRouter } from "../routers/index";
 // status codes a client sees.
 const handler = new OpenAPIHandler(appRouter);
 
-// Only the user matters to the API; the rest of Better Auth's session
-// object isn't read.
-export const sessionOf = (id: string) =>
-	({ user: { id } }) as unknown as Session;
+// What the API reads of Better Auth's session: the user, their role and
+// when they signed in. Staff routes want a login younger than 8 hours.
+export const sessionOf = (
+	id: string,
+	{
+		role = "subscriber",
+		signedInAt = new Date(),
+	}: { role?: Role; signedInAt?: Date } = {},
+) =>
+	({
+		user: { id, role },
+		session: { userId: id, createdAt: signedInAt },
+	}) as unknown as Session;
 
 // Sends one request through the /api handler, e.g.
 // callApi(db, "GET", "/api/bookings?date=2026-12-08", { session }).

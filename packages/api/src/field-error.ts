@@ -10,7 +10,13 @@ export type FieldIssue = {
 	params?: Params;
 };
 
-type Code = "BAD_REQUEST" | "CONFLICT" | "NOT_FOUND" | "SERVICE_UNAVAILABLE";
+type Code =
+	| "BAD_REQUEST"
+	| "UNAUTHORIZED"
+	| "FORBIDDEN"
+	| "NOT_FOUND"
+	| "CONFLICT"
+	| "SERVICE_UNAVAILABLE";
 
 // A refusal: its message is a key from messages.ts, and params holds what
 // goes in it ({ count: 14 }). The app words it in the person's language.
