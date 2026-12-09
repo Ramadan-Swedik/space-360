@@ -89,7 +89,7 @@ Import tables from `@space-360/db/schema/index`. Relations use Drizzle 1.0 relat
 
 ### Web
 
-`apps/web/src/utils/orpc.ts` creates the oRPC client (RPCLink to `/rpc` with `credentials: "include"`), the `QueryClient` (from `lib/query-client.ts`) and `orpc = createTanstackQueryUtils(client)`. Use `orpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` / `.key()` rather than hand-written query keys. The router context is `{ orpc, queryClient }`. Routes under `routes/_auth/` are guarded by `authClient.getSession()` in `_auth/route.tsx`.
+`apps/web/src/utils/orpc.ts` creates the oRPC client (RPCLink to `/rpc` with `credentials: "include"`), the `QueryClient` (from `lib/query-client.ts`) and `orpc = createTanstackQueryUtils(client)`. Use `orpc.<router>.<procedure>.queryOptions()` / `.mutationOptions()` / `.key()` rather than hand-written query keys. The router context is `{ orpc, queryClient }`. Routes under `routes/_auth/` are guarded by `authClient.getSession()` in `_auth/route.tsx`. Staff pages live under `routes/_auth/reception/`: its layout shows `StaffOnly` to anyone not reception or admin (`isStaff()`, only a hint; the API checks the role). Any 401 from the API goes to `/login?redirect=<page>` and back after signing in (`onSignedOut` in `main.tsx`; only paths on this site are followed, `returnPath()`).
 
 Server state:
 

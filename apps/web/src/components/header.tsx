@@ -2,19 +2,26 @@ import { Button } from "@space-360/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
+import { isStaff } from "@/features/reception/staff";
 import { setLanguage } from "@/i18n";
+import { authClient } from "@/lib/auth-client";
 
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
 export default function Header() {
 	const { t } = useTranslation();
+	const { data: session } = authClient.useSession();
 	const links = [
 		{ to: "/", label: t("nav.home") },
 		{ to: "/book", label: t("nav.book") },
 		{ to: "/org", label: t("nav.events") },
 		{ to: "/apply", label: t("nav.apply") },
 		{ to: "/dashboard", label: t("nav.dashboard") },
+		// Only a hint: the pages and the API check the role themselves.
+		...(isStaff(session?.user.role)
+			? [{ to: "/reception", label: t("nav.reception") } as const]
+			: []),
 	] as const;
 
 	return (
