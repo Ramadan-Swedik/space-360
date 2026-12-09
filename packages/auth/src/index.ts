@@ -9,6 +9,18 @@ export type AuthConfig = {
 	CORS_ORIGIN: string;
 };
 
+const MINUTE = 60;
+const DAY = 24 * 60 * MINUTE;
+
+// How long a login lasts: 30 days, renewed once a day while it's used, so
+// a subscriber who comes in every week stays signed in. Staff pages ask for
+// a fresher login on top of this (STAFF_LOGIN_HOURS in @space-360/api).
+export const SESSION_DAYS = 30;
+
+// Sign-in tries per IP per minute, so a password can't be guessed by
+// trying many.
+export const SIGN_IN_TRIES_PER_MINUTE = 10;
+
 export function createAuth(
 	env: AuthConfig,
 	database: Database,
@@ -23,9 +35,28 @@ export function createAuth(
 		emailAndPassword: { enabled: true },
 		secret: env.BETTER_AUTH_SECRET,
 		baseURL: env.BETTER_AUTH_URL,
+		session: {
+			expiresIn: SESSION_DAYS * DAY,
+			updateAge: DAY,
+		},
+		// Better Auth limits only in production by default; on everywhere,
+		// so tests prove it. Its memory store is enough for one server.
+		rateLimit: {
+			enabled: true,
+			window: MINUTE,
+			max: 100,
+			customRules: {
+				"/sign-in/email": { window: MINUTE, max: SIGN_IN_TRIES_PER_MINUTE },
+			},
+		},
 		advanced: {
+			// The cookie carries the session id: scripts can't read it
+			// (HttpOnly), it goes over https only (Secure; browsers allow
+			// http://localhost), and another site can't send it with a post
+			// to us (Lax). The web app and the API are one site: localhost
+			// in development, one domain in production.
 			defaultCookieAttributes: {
-				sameSite: "none",
+				sameSite: "lax",
 				secure: true,
 				httpOnly: true,
 			},
@@ -34,4 +65,5 @@ export function createAuth(
 	});
 }
 
-export type Session = ReturnType<typeof createAuth>["$Infer"]["Session"];
+export type Auth = ReturnType<typeof createAuth>;
+export type Session = Auth["$Infer"]["Session"];
