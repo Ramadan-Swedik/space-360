@@ -1,6 +1,6 @@
 import { pgError } from "@space-360/db/errors";
 import { applications } from "@space-360/db/schema/index";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import z from "zod";
 
 import { refusal } from "../field-error";
@@ -22,6 +22,19 @@ export const APPLICATION_STATUSES = [
 	"accepted",
 	"rejected",
 ] as const;
+
+// What each decision may follow. Waitlisted stays open, so it can still be
+// accepted or rejected; accepted and rejected are final.
+const DECIDES_FROM = {
+	waitlisted: ["pending"],
+	accepted: ["pending", "waitlisted"],
+	rejected: ["pending", "waitlisted"],
+} as const;
+
+export const decideApplicationInput = z.object({
+	id: z.uuid(),
+	status: z.enum(["accepted", "rejected", "waitlisted"]),
+});
 
 // The staff list shows this many to a page.
 export const APPLICATIONS_PAGE_SIZE = 20;
@@ -144,5 +157,45 @@ export const applicationsRouter = {
 				page: input.page,
 				pageSize: APPLICATIONS_PAGE_SIZE,
 			};
+		}),
+
+	// Staff answer an application. The same answer again is 200, so a retry
+	// is safe; a different answer to a final one is 409.
+	decide: staffProcedure
+		.route({
+			method: "PATCH",
+			path: "/applications/{id}",
+			summary: "Accept, waitlist or reject (staff)",
+			description:
+				"Body: { status: accepted | waitlisted | rejected }. A pending application takes any; a waitlisted one can still be accepted or rejected. Sending the answer it already has is 200. 404 when there's no such application; 409 when it was already answered otherwise. Accepting sells nothing: the subscription starts at contract signing.",
+			tags: ["Applications"],
+		})
+		.input(decideApplicationInput)
+		.handler(async ({ input, context }) => {
+			const { db, session } = context;
+			// One statement, so two staff answering at once can't both win.
+			const [decided] = await db
+				.update(applications)
+				.set({
+					status: input.status,
+					decidedBy: session.user.id,
+					decidedAt: new Date(),
+				})
+				.where(
+					and(
+						eq(applications.id, input.id),
+						inArray(applications.status, [...DECIDES_FROM[input.status]]),
+					),
+				)
+				.returning({ id: applications.id });
+
+			const application = await db.query.applications.findFirst({
+				columns: applicationColumns,
+				with: { plan: { columns: { id: true, name: true } } },
+				where: { id: input.id },
+			});
+			if (!application) throw refusal("NOT_FOUND", "noSuchApplication");
+			if (decided || application.status === input.status) return application;
+			throw refusal("CONFLICT", "alreadyDecided");
 		}),
 };

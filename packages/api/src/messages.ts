@@ -42,6 +42,9 @@ export const apiWords = {
 		noSuchPlan: "This plan isn't on sale",
 		applicationOpen:
 			"You already have an application waiting. Staff will answer it first.",
+		noSuchApplication: "No such application",
+		alreadyDecided:
+			"Someone already answered this application. Refresh to see the answer.",
 		layoutNotThisHall: "That layout isn't one of this hall's",
 		hallSeats_one: "Set as {{layout}}, the hall seats {{count}}",
 		hallSeats_other: "Set as {{layout}}, the hall seats {{count}}",
@@ -84,6 +87,8 @@ export const apiWords = {
 		noteTooLong: "500 حرف على الأكثر",
 		noSuchPlan: "هذه الباقة غير متاحة",
 		applicationOpen: "لديك طلب ينتظر الرد. سيرد عليه الموظفون أولًا.",
+		noSuchApplication: "هذا الطلب غير موجود",
+		alreadyDecided: "ردّ أحدهم على هذا الطلب من قبل. حدّث الصفحة لترى الرد.",
 		layoutNotThisHall: "هذا الترتيب ليس من ترتيبات هذه القاعة",
 		hallSeats_zero: "بترتيب {{layout}} لا تتسع القاعة لأحد",
 		hallSeats_one: "بترتيب {{layout}} تتسع القاعة لشخص واحد",

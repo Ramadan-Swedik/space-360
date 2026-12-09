@@ -195,3 +195,82 @@ test("a subscriber: 403; no login: 401", async () => {
 	expect(subscriber.body.message).toBe("staffOnly");
 	expect((await list("", null as never)).status).toBe(401);
 });
+
+const decide = (id: string, status: string, session = desk) =>
+	callApi(db, "PATCH", `/api/applications/${id}`, {
+		body: { status },
+		session,
+	});
+
+async function oneApplication() {
+	const { body } = await apply({ planId: planIds.Pro });
+	return body.id as string;
+}
+
+test("PATCH /api/applications/:id: staff accept, and who and when are kept", async () => {
+	const id = await oneApplication();
+	const { status, body } = await decide(id, "accepted");
+	expect(status).toBe(200);
+	expect(body).toMatchObject({ id, status: "accepted", plan: { name: "Pro" } });
+	expect(body.decidedAt).not.toBeNull();
+	const [row] = await db
+		.select()
+		.from(applications)
+		.where(eq(applications.id, id));
+	expect(row?.decidedBy).toBe("desk");
+
+	// The person sees it, and may apply again.
+	const mine = await callApi(db, "GET", "/api/applications/mine", {
+		session: salma,
+	});
+	expect(mine.body[0].status).toBe("accepted");
+	expect((await apply({ planId: planIds.Advanced })).status).toBe(201);
+});
+
+test("waitlisted stays open: it can still be accepted or rejected", async () => {
+	const id = await oneApplication();
+	expect((await decide(id, "waitlisted")).body.status).toBe("waitlisted");
+	expect((await apply({ planId: planIds.Ultimate })).status).toBe(409);
+	expect((await decide(id, "rejected")).body.status).toBe("rejected");
+});
+
+test("the same answer again is 200; a different answer to a final one is 409", async () => {
+	const id = await oneApplication();
+	await decide(id, "accepted");
+	expect((await decide(id, "accepted")).status).toBe(200);
+
+	const changed = await decide(id, "rejected");
+	expect(changed.status).toBe(409);
+	expect(changed.body.message).toBe("alreadyDecided");
+	expect((await decide(id, "waitlisted")).status).toBe(409);
+});
+
+test("two staff answering at once: one wins, the other is told", async () => {
+	const id = await oneApplication();
+	const answers = await Promise.all([
+		decide(id, "accepted"),
+		decide(id, "rejected", sessionOf("desk", { role: "admin" })),
+	]);
+	expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
+});
+
+test("no such application: 404; a made-up answer: 400", async () => {
+	const none = await decide("0195f0e2-0000-7000-8000-000000000000", "accepted");
+	expect(none.status).toBe(404);
+	expect(none.body.message).toBe("noSuchApplication");
+
+	const id = await oneApplication();
+	expect((await decide(id, "pending")).status).toBe(400);
+	expect((await decide(id, "approved")).status).toBe(400);
+});
+
+test("a subscriber can't decide, not even their own: 403; no login: 401", async () => {
+	const id = await oneApplication();
+	expect((await decide(id, "accepted", salma)).status).toBe(403);
+	expect((await decide(id, "accepted", null as never)).status).toBe(401);
+	const [row] = await db
+		.select()
+		.from(applications)
+		.where(eq(applications.id, id));
+	expect(row?.status).toBe("pending");
+});
