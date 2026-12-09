@@ -8,7 +8,9 @@ import {
 	LayoutField,
 	ListField,
 	PhoneField,
+	SelectField,
 	SpaceField,
+	TextAreaField,
 	TextField,
 	TimeField,
 } from "./controls";
@@ -28,7 +30,9 @@ const kit = createFormHook({
 		LayoutField,
 		ListField,
 		PhoneField,
+		SelectField,
 		SpaceField,
+		TextAreaField,
 		TextField,
 		TimeField,
 	},
@@ -44,5 +48,6 @@ export const { withForm, withFieldGroup } = kit;
 export const useAppForm: typeof kit.useAppForm = (options) =>
 	kit.useAppForm({ canSubmitWhenInvalid: true, ...options });
 
+export type { Choice } from "./controls";
 export { showFormError, showServerErrors } from "./errors";
 export { stableSchema } from "./stable-schema";

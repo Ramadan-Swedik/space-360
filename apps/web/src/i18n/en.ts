@@ -48,6 +48,8 @@ export const en = {
 		pickLayout: "Pick a layout",
 		oneFewer: "One fewer",
 		oneMore: "One more",
+		charactersLeft_one: "{{count}} character left",
+		charactersLeft_other: "{{count}} characters left",
 	},
 	query: {
 		loading: "Loading",
