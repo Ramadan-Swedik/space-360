@@ -183,6 +183,7 @@ export const en = {
 		emailTaken: "An account with this email already exists. Sign in instead.",
 		emailNotVerified: "Confirm your email first: check your inbox.",
 		tooMany: "Too many tries. Wait a minute and try again.",
+		signInToContinue: "Sign in to go back to the page you were on.",
 	},
 	errors: {
 		network: "Can't reach the server. Check the connection and try again.",

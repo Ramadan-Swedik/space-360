@@ -12,8 +12,11 @@ import Loader from "./loader";
 
 export default function SignInForm({
 	onSwitchToSignUp,
+	returnTo = "/dashboard",
 }: {
 	onSwitchToSignUp: () => void;
+	// A path on this site to go back to (checked by returnPath).
+	returnTo?: string;
 }) {
 	const navigate = useNavigate({ from: "/" });
 	const { isPending } = authClient.useSession();
@@ -29,7 +32,7 @@ export default function SignInForm({
 				return;
 			}
 			toast.success(i18n.t("auth.signedIn"));
-			navigate({ to: "/dashboard" });
+			navigate({ href: returnTo });
 		},
 	});
 

@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/client";
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { i18n } from "@/i18n";
@@ -43,6 +43,17 @@ export function describeError(error: unknown): string {
 	return sayIssue(errorMessage(error)) ?? "";
 }
 
+// 401: the server doesn't know who this is (signed out, the login expired,
+// or a staff login is older than 8 hours).
+export const isSignedOut = (error: unknown) =>
+	error instanceof ORPCError && error.status === 401;
+
+// What a 401 does. main.tsx points it at the router: to sign in, then back.
+let goToSignIn = () => {};
+export function onSignedOut(handler: () => void) {
+	goToSignIn = handler;
+}
+
 export function createQueryClient() {
 	return new QueryClient({
 		defaultOptions: {
@@ -56,8 +67,17 @@ export function createQueryClient() {
 			// A write is never repeated behind the customer's back.
 			mutations: { retry: false },
 		},
+		mutationCache: new MutationCache({
+			onError: (error) => {
+				if (isSignedOut(error)) goToSignIn();
+			},
+		}),
 		queryCache: new QueryCache({
 			onError: (error, query) => {
+				if (isSignedOut(error)) {
+					goToSignIn();
+					return;
+				}
 				// A first load that fails shows its error where the data would
 				// be (QueryState). Only a background refetch that fails, while
 				// older data stays on screen, needs a toast. One toast per
