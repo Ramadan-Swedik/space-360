@@ -106,3 +106,39 @@ test("the database refuses a role the venue doesn't have", async () => {
 		);
 	await expect(promote()).rejects.toThrow();
 });
+
+test("staff are made on the server: a new account gets a hashed password, an existing one only a new role", async () => {
+	const { setStaff } = await import("@space-360/auth/staff");
+	const huda = {
+		email: "Desk@Example.test",
+		name: "Huda Mansour",
+		role: "reception" as const,
+		password: "a long enough password",
+	};
+	expect(await setStaff(auth.auth, db as never, huda)).toBe("created");
+	const rows = await db.execute<{ role: string; password: string }>(
+		sql`SELECT u.role, a.password FROM "user" u JOIN account a ON a.user_id = u.id WHERE u.email = 'desk@example.test'`,
+	);
+	expect(rows.rows[0]?.role).toBe("reception");
+	expect(rows.rows[0]?.password).not.toContain(huda.password);
+
+	// Signs in with that password.
+	const signedIn = await auth.post("/sign-in/email", {
+		email: "desk@example.test",
+		password: huda.password,
+	});
+	expect(signedIn.status).toBe(200);
+
+	// Back to a subscriber; the password isn't touched.
+	expect(
+		await setStaff(auth.auth, db as never, {
+			email: "desk@example.test",
+			name: "Huda Mansour",
+			role: "subscriber",
+		}),
+	).toBe("updated");
+	const after = await db.execute<{ role: string }>(
+		sql`SELECT role FROM "user" WHERE email = 'desk@example.test'`,
+	);
+	expect(after.rows).toEqual([{ role: "subscriber" }]);
+});
