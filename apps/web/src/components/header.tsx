@@ -13,6 +13,7 @@ export default function Header() {
 		{ to: "/", label: t("nav.home") },
 		{ to: "/book", label: t("nav.book") },
 		{ to: "/org", label: t("nav.events") },
+		{ to: "/apply", label: t("nav.apply") },
 		{ to: "/dashboard", label: t("nav.dashboard") },
 	] as const;
 

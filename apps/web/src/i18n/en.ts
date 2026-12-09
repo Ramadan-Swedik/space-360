@@ -11,6 +11,8 @@ export const en = {
 		book: "Book",
 		events: "Events",
 		dashboard: "Dashboard",
+		apply: "Apply",
+		reception: "Reception",
 	},
 	language: {
 		// Named in its own language, so whoever needs it can read it.
@@ -161,6 +163,31 @@ export const en = {
 		noneFound: "No names or numbers found in the pasted text.",
 		added_one: "Added {{count}} person from the pasted list.",
 		added_other: "Added {{count}} people from the pasted list.",
+	},
+	apply: {
+		title: "Apply for a plan",
+		intro:
+			"Pick a plan and send it. Reception answers, then you sign the contract at the desk; nothing is paid online.",
+		plan: "Plan",
+		pickPlan: "Pick a plan",
+		loadingPlans: "Loading plans…",
+		planMonth: "{{name}} · {{price}} LYD for 30 days",
+		planDay: "{{name}} · {{price}} LYD for a day",
+		note: "Note for reception (optional)",
+		send: "Send the application",
+		sending: "Sending…",
+		sent: "Application sent. Reception will answer it.",
+		mineHeading: "My applications",
+		none: "No applications yet",
+		noneHint: "Pick a plan above to apply.",
+		sentOn: "Sent {{date}}",
+		answeredOn: "Answered {{date}}",
+	},
+	applicationStatus: {
+		pending: "Waiting for an answer",
+		waitlisted: "On the waiting list",
+		accepted: "Accepted: come and sign the contract",
+		rejected: "Not accepted",
 	},
 	auth: {
 		signInTitle: "Welcome back",
