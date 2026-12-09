@@ -14,6 +14,8 @@ const venueRelations = defineRelationsPart(
 		bookings: schema.bookings,
 		bookingAttendees: schema.bookingAttendees,
 		plans: schema.plans,
+		applications: schema.applications,
+		user: schema.user,
 	},
 	(r) => ({
 		floors: {
@@ -51,6 +53,24 @@ const venueRelations = defineRelationsPart(
 			attendees: r.many.bookingAttendees({
 				from: r.bookings.id,
 				to: r.bookingAttendees.bookingId,
+			}),
+		},
+		plans: {
+			applications: r.many.applications({
+				from: r.plans.id,
+				to: r.applications.planId,
+			}),
+		},
+		applications: {
+			plan: r.one.plans({
+				from: r.applications.planId,
+				to: r.plans.id,
+				optional: false,
+			}),
+			applicant: r.one.user({
+				from: r.applications.userId,
+				to: r.user.id,
+				optional: false,
 			}),
 		},
 		bookingAttendees: {
