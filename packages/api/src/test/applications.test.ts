@@ -183,6 +183,13 @@ test("the status filter, and a made-up status or page is 400", async () => {
 		.where(eq(applications.userId, "person-0"));
 
 	expect((await list("?status=accepted")).body.total).toBe(1);
+	// The cards' counts don't depend on the filter.
+	expect((await list("?status=accepted")).body.counts).toEqual({
+		pending: 1,
+		waitlisted: 0,
+		accepted: 1,
+		rejected: 0,
+	});
 	expect((await list("?status=pending")).body.total).toBe(1);
 	expect((await list()).body.total).toBe(2);
 	expect((await list("?status=approved")).status).toBe(400);

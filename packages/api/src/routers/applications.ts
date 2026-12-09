@@ -123,7 +123,7 @@ export const applicationsRouter = {
 			method: "GET",
 			path: "/applications",
 			summary: "Applications to decide (staff)",
-			description: `Reception and admin only: 401 without a staff login younger than 8 hours, 403 for anyone else. Filter with ?status=pending|waitlisted|accepted|rejected; ${APPLICATIONS_PAGE_SIZE} to a page (?page=2). Waiting ones come oldest first, decided ones newest first.`,
+			description: `Reception and admin only: 401 without a staff login younger than 8 hours, 403 for anyone else. Filter with ?status=pending|waitlisted|accepted|rejected; ${APPLICATIONS_PAGE_SIZE} to a page (?page=2). Waiting ones come oldest first, decided ones newest first. counts has every status's total, whatever the filter.`,
 			tags: ["Applications"],
 		})
 		.input(listApplicationsInput)
@@ -131,7 +131,7 @@ export const applicationsRouter = {
 			const { db } = context;
 			const waiting =
 				input.status === "pending" || input.status === "waitlisted";
-			const [items, [total]] = await Promise.all([
+			const [items, byStatus] = await Promise.all([
 				db.query.applications.findMany({
 					columns: applicationColumns,
 					with: {
@@ -144,16 +144,25 @@ export const applicationsRouter = {
 					limit: APPLICATIONS_PAGE_SIZE,
 					offset: (input.page - 1) * APPLICATIONS_PAGE_SIZE,
 				}),
+				// Every status's count in one query: the dashboard's cards, and
+				// the total for the pager.
 				db
-					.select({ count: count() })
+					.select({ status: applications.status, count: count() })
 					.from(applications)
-					.where(
-						input.status ? eq(applications.status, input.status) : undefined,
-					),
+					.groupBy(applications.status),
 			]);
+			const counts = Object.fromEntries(
+				APPLICATION_STATUSES.map((status) => [
+					status,
+					byStatus.find((row) => row.status === status)?.count ?? 0,
+				]),
+			) as Record<(typeof APPLICATION_STATUSES)[number], number>;
 			return {
 				items,
-				total: total?.count ?? 0,
+				counts,
+				total: input.status
+					? counts[input.status]
+					: Object.values(counts).reduce((sum, n) => sum + n, 0),
 				page: input.page,
 				pageSize: APPLICATIONS_PAGE_SIZE,
 			};
