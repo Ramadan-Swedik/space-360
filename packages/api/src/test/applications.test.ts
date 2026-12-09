@@ -11,6 +11,7 @@ const planIds: Record<string, string> = {};
 
 const salma = sessionOf("salma");
 const omar = sessionOf("omar");
+const desk = sessionOf("desk", { role: "reception" });
 
 const apply = (body: unknown, session = salma) =>
 	callApi(db, "POST", "/api/applications", { body, session });
@@ -21,6 +22,7 @@ beforeAll(async () => {
 	await db.insert(user).values([
 		{ id: "salma", name: "Salma Ali", email: "salma@example.test" },
 		{ id: "omar", name: "Omar Saleh", email: "omar@example.test" },
+		{ id: "desk", name: "Huda", email: "desk@example.test", role: "reception" },
 	]);
 	for (const plan of await db.select().from(plans)) {
 		planIds[plan.name] = plan.id;
@@ -122,4 +124,74 @@ test("GET /api/applications/mine: only the caller's, newest first", async () => 
 		["Advanced", "pending"],
 		["Pro", "rejected"],
 	]);
+});
+
+const list = (query = "", session = desk) =>
+	callApi(db, "GET", `/api/applications${query}`, { session });
+
+// n people, each with one application made a minute apart, oldest first.
+async function manyApplicants(n: number) {
+	const people = Array.from({ length: n }, (_, i) => ({
+		id: `person-${i}`,
+		name: `Person ${i}`,
+		email: `person-${i}@example.test`,
+	}));
+	await db.insert(user).values(people).onConflictDoNothing();
+	const start = Date.now() - n * 60_000;
+	await db.insert(applications).values(
+		people.map((person, i) => ({
+			userId: person.id,
+			planId: planIds.Pro as string,
+			createdAt: new Date(start + i * 60_000),
+		})),
+	);
+}
+
+test("GET /api/applications: staff see the queue, oldest first, with who and which plan", async () => {
+	await manyApplicants(3);
+	const { status, body } = await list("?status=pending");
+	expect(status).toBe(200);
+	expect(body.total).toBe(3);
+	expect(
+		body.items.map((a: { applicant: { name: string } }) => a.applicant.name),
+	).toEqual(["Person 0", "Person 1", "Person 2"]);
+	expect(body.items[0]).toMatchObject({
+		status: "pending",
+		plan: { name: "Pro" },
+		applicant: { email: "person-0@example.test" },
+	});
+});
+
+test("20 to a page; ?page=2 has the rest", async () => {
+	await manyApplicants(23);
+	const first = await list("?status=pending");
+	expect(first.body).toMatchObject({ total: 23, page: 1, pageSize: 20 });
+	expect(first.body.items).toHaveLength(20);
+	const second = await list("?status=pending&page=2");
+	expect(
+		second.body.items.map(
+			(a: { applicant: { name: string } }) => a.applicant.name,
+		),
+	).toEqual(["Person 20", "Person 21", "Person 22"]);
+});
+
+test("the status filter, and a made-up status or page is 400", async () => {
+	await manyApplicants(2);
+	await db
+		.update(applications)
+		.set({ status: "accepted", decidedBy: "desk", decidedAt: new Date() })
+		.where(eq(applications.userId, "person-0"));
+
+	expect((await list("?status=accepted")).body.total).toBe(1);
+	expect((await list("?status=pending")).body.total).toBe(1);
+	expect((await list()).body.total).toBe(2);
+	expect((await list("?status=approved")).status).toBe(400);
+	expect((await list("?page=0")).status).toBe(400);
+});
+
+test("a subscriber: 403; no login: 401", async () => {
+	const subscriber = await list("", salma);
+	expect(subscriber.status).toBe(403);
+	expect(subscriber.body.message).toBe("staffOnly");
+	expect((await list("", null as never)).status).toBe(401);
 });

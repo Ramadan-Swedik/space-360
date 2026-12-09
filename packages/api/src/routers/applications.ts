@@ -1,8 +1,10 @@
 import { pgError } from "@space-360/db/errors";
 import { applications } from "@space-360/db/schema/index";
+import { count, eq } from "drizzle-orm";
+import z from "zod";
 
 import { refusal } from "../field-error";
-import { protectedProcedure } from "../index";
+import { protectedProcedure, staffProcedure } from "../index";
 import { applyInput } from "../inputs";
 
 // What a person sees of an application, theirs or (for staff) anyone's.
@@ -13,6 +15,25 @@ const applicationColumns = {
 	createdAt: true,
 	decidedAt: true,
 } as const;
+
+export const APPLICATION_STATUSES = [
+	"pending",
+	"waitlisted",
+	"accepted",
+	"rejected",
+] as const;
+
+// The staff list shows this many to a page.
+export const APPLICATIONS_PAGE_SIZE = 20;
+
+// No query string at all arrives as no input: the first page of all.
+export const listApplicationsInput = z
+	.object({
+		status: z.enum(APPLICATION_STATUSES).optional(),
+		// A query string sends "2"; RPC sends 2.
+		page: z.coerce.number().int().min(1).default(1),
+	})
+	.prefault({});
 
 export const applicationsRouter = {
 	// A person asks for a plan. Staff answer it; the subscription itself
@@ -81,4 +102,47 @@ export const applicationsRouter = {
 				orderBy: { createdAt: "desc" },
 			}),
 		),
+
+	// Reception's queue. Waiting ones (pending, waitlisted) oldest first, so
+	// whoever asked first is answered first; decided ones newest first.
+	list: staffProcedure
+		.route({
+			method: "GET",
+			path: "/applications",
+			summary: "Applications to decide (staff)",
+			description: `Reception and admin only: 401 without a staff login younger than 8 hours, 403 for anyone else. Filter with ?status=pending|waitlisted|accepted|rejected; ${APPLICATIONS_PAGE_SIZE} to a page (?page=2). Waiting ones come oldest first, decided ones newest first.`,
+			tags: ["Applications"],
+		})
+		.input(listApplicationsInput)
+		.handler(async ({ input, context }) => {
+			const { db } = context;
+			const waiting =
+				input.status === "pending" || input.status === "waitlisted";
+			const [items, [total]] = await Promise.all([
+				db.query.applications.findMany({
+					columns: applicationColumns,
+					with: {
+						plan: { columns: { id: true, name: true } },
+						applicant: { columns: { id: true, name: true, email: true } },
+					},
+					// Drizzle 1.0 refuses where: undefined; {} is every row.
+					where: input.status ? { status: input.status } : {},
+					orderBy: { createdAt: waiting ? "asc" : "desc" },
+					limit: APPLICATIONS_PAGE_SIZE,
+					offset: (input.page - 1) * APPLICATIONS_PAGE_SIZE,
+				}),
+				db
+					.select({ count: count() })
+					.from(applications)
+					.where(
+						input.status ? eq(applications.status, input.status) : undefined,
+					),
+			]);
+			return {
+				items,
+				total: total?.count ?? 0,
+				page: input.page,
+				pageSize: APPLICATIONS_PAGE_SIZE,
+			};
+		}),
 };
