@@ -107,7 +107,7 @@ test("the database refuses a role the venue doesn't have", async () => {
 	await expect(promote()).rejects.toThrow();
 });
 
-test("staff are made on the server: a new account gets a hashed password, an existing one only a new role", async () => {
+test("staff are made on the server: a new account gets a hashed password", async () => {
 	const { setStaff } = await import("@space-360/auth/staff");
 	const huda = {
 		email: "Desk@Example.test",
@@ -129,7 +129,7 @@ test("staff are made on the server: a new account gets a hashed password, an exi
 	});
 	expect(signedIn.status).toBe(200);
 
-	// Back to a subscriber; the password isn't touched.
+	// Back to a subscriber: no password needed, and the login ends.
 	expect(
 		await setStaff(auth.auth, db as never, {
 			email: "desk@example.test",
@@ -137,8 +137,53 @@ test("staff are made on the server: a new account gets a hashed password, an exi
 			role: "subscriber",
 		}),
 	).toBe("updated");
-	const after = await db.execute<{ role: string }>(
-		sql`SELECT role FROM "user" WHERE email = 'desk@example.test'`,
+	const after = await db.execute<{ role: string; sessions: number }>(
+		sql`SELECT role, (SELECT count(*)::int FROM session) AS sessions FROM "user" WHERE email = 'desk@example.test'`,
 	);
-	expect(after.rows).toEqual([{ role: "subscriber" }]);
+	expect(after.rows).toEqual([{ role: "subscriber", sessions: 0 }]);
+});
+
+test("someone who signed up first with a staff address doesn't become staff", async () => {
+	const { setStaff } = await import("@space-360/auth/staff");
+	// Sign-up checks no email: anyone can take desk@… before the venue does.
+	const taken = await auth.post("/sign-up/email", {
+		name: "Not Huda",
+		email: "desk@example.test",
+		password: "the taker's password",
+	});
+	const takersCookie = taken.headers.get("set-cookie")?.split(";")[0] ?? "";
+	const takersLogin = () =>
+		auth.auth.api.getSession({
+			headers: new Headers({ cookie: takersCookie }),
+		});
+	expect(await takersLogin()).not.toBeNull();
+
+	const desk = {
+		email: "desk@example.test",
+		name: "Huda Mansour",
+		role: "reception" as const,
+	};
+	// Made staff, it must get a password only the venue knows...
+	await expect(setStaff(auth.auth, db as never, desk)).rejects.toThrow(
+		"give it a new password",
+	);
+	expect(
+		await setStaff(auth.auth, db as never, {
+			...desk,
+			password: "the venue's password",
+		}),
+	).toBe("updated");
+
+	// ...and the taker's login and password stop working.
+	expect(await takersLogin()).toBeNull();
+	const withTakersPassword = await auth.post("/sign-in/email", {
+		email: "desk@example.test",
+		password: "the taker's password",
+	});
+	expect(withTakersPassword.status).toBe(401);
+	const withVenuesPassword = await auth.post("/sign-in/email", {
+		email: "desk@example.test",
+		password: "the venue's password",
+	});
+	expect(withVenuesPassword.status).toBe(200);
 });
