@@ -30,7 +30,7 @@ Database:
 bun run db:generate                                        # migration from schema changes
 cd packages/db && bun x drizzle-kit generate --custom --name <name>   # empty SQL migration to write by hand
 cd packages/db && bun x drizzle-kit migrate               # apply migrations
-bun run db:seed                                            # floors, spaces, layouts; safe to re-run
+bun run db:seed                                            # floors, spaces, layouts, plans; safe to re-run
 bun run auth:generate                                      # regenerate packages/db/src/schema/auth.ts
 bun run env:generate                                       # after editing a .env.schema
 ```

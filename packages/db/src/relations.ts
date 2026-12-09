@@ -13,6 +13,7 @@ const venueRelations = defineRelationsPart(
 		spaceLayouts: schema.spaceLayouts,
 		bookings: schema.bookings,
 		bookingAttendees: schema.bookingAttendees,
+		plans: schema.plans,
 	},
 	(r) => ({
 		floors: {
