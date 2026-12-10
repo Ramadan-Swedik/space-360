@@ -47,6 +47,7 @@
         "@orpc/server": "catalog:",
         "@orpc/tanstack-query": "^1.16.2",
         "@space-360/api": "workspace:*",
+        "@space-360/auth": "workspace:*",
         "@space-360/ui": "workspace:*",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-form": "^1.33.5",
