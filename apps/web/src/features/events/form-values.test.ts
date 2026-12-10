@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 
+import { sayIssue } from "@/i18n/say";
+
 import {
 	type EventFormValues,
 	emptyEvent,
@@ -23,7 +25,7 @@ const event = (change: Partial<EventFormValues> = {}): EventFormValues => ({
 function problems(values: EventFormValues) {
 	const result = schema.safeParse(values);
 	return (result.error?.issues ?? []).map(
-		(issue) => `${issue.path.join(".")}: ${issue.message}`,
+		(issue) => `${issue.path.join(".")}: ${sayIssue(issue)}`,
 	);
 }
 

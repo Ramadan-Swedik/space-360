@@ -1,18 +1,35 @@
 // The venue's clock. Times are shown in Libya's time zone whatever the
 // device is set to, so a phone set to another zone still shows 09:00 for a
 // 09:00 booking.
+import { currentLanguage, type Language } from "@/i18n";
+
 export const LIBYA_TIME_ZONE = "Africa/Tripoli";
 
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-	timeZone: LIBYA_TIME_ZONE,
-	hour: "2-digit",
-	minute: "2-digit",
-	hourCycle: "h23",
-});
+// Dates read in the person's language: "Tuesday 8 December" or "الثلاثاء،
+// 8 ديسمبر". ar-LY writes its digits 0-9, as Libya does. One formatter per
+// language and style, made on first use.
+const LOCALES: Record<Language, string> = { ar: "ar-LY", en: "en-GB" };
+const formats = new Map<string, Intl.DateTimeFormat>();
 
-// "09:30"
+function formatter(style: string, options: Intl.DateTimeFormatOptions) {
+	const language = currentLanguage();
+	const key = `${language}:${style}`;
+	let format = formats.get(key);
+	if (!format) {
+		format = new Intl.DateTimeFormat(LOCALES[language], options);
+		formats.set(key, format);
+	}
+	return format;
+}
+
+// "09:30", in both languages.
 export function formatLibyaTime(instant: Date | number): string {
-	return timeFormat.format(instant);
+	return formatter("time", {
+		timeZone: LIBYA_TIME_ZONE,
+		hour: "2-digit",
+		minute: "2-digit",
+		hourCycle: "h23",
+	}).format(instant);
 }
 
 const isoDateFormat = new Intl.DateTimeFormat("en-CA", {
@@ -51,30 +68,31 @@ export function addDays(date: string, days: number): string {
 	return day.toISOString().slice(0, 10);
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-GB", {
-	timeZone: "UTC",
-	weekday: "long",
-	day: "numeric",
-	month: "long",
-});
-
 // "Tuesday 8 December" for "2026-12-08".
 export function formatDay(date: string): string {
-	return dayFormat.format(new Date(`${date}T00:00:00Z`));
+	return formatter("day", {
+		timeZone: "UTC",
+		weekday: "long",
+		day: "numeric",
+		month: "long",
+	}).format(new Date(`${date}T00:00:00Z`));
 }
 
-const shortDayFormat = new Intl.DateTimeFormat("en-GB", {
-	timeZone: LIBYA_TIME_ZONE,
-	weekday: "short",
-	day: "numeric",
-	month: "short",
-});
+const shortDay = (instant: Date) =>
+	formatter("shortDay", {
+		timeZone: LIBYA_TIME_ZONE,
+		weekday: "short",
+		day: "numeric",
+		month: "short",
+	}).format(instant);
 
-// "Tue 8 Dec, 09:00–11:00"
+// "Tue 8 Dec, 09:00–11:00". In Arabic the parts read right to left, so the
+// range shows as 11:00–09:00 on screen and reads 09:00 to 11:00.
 export function formatSlot(startsAt: Date, endsAt: Date): string {
 	const sameDay = libyaDate(startsAt) === libyaDate(endsAt);
 	const end = sameDay
 		? formatLibyaTime(endsAt)
-		: `${shortDayFormat.format(endsAt)} ${formatLibyaTime(endsAt)}`;
-	return `${shortDayFormat.format(startsAt)}, ${formatLibyaTime(startsAt)}–${end}`;
+		: `${shortDay(endsAt)} ${formatLibyaTime(endsAt)}`;
+	const comma = currentLanguage() === "ar" ? "،" : ",";
+	return `${shortDay(startsAt)}${comma} ${formatLibyaTime(startsAt)}–${end}`;
 }

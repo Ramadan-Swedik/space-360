@@ -1,7 +1,11 @@
+import { message } from "@space-360/api/messages";
 import z from "zod";
 
 import type { Space } from "@/features/spaces/queries";
 import { libyaDateTime } from "@/lib/libya-time";
+
+// Messages are i18n keys ("book.pickSpace", and the API's
+// "endBeforeStart"), worded where the error is shown.
 
 // What the customer fills in to book a slot on the board's day, kept as
 // typed; toCreateBookingInput turns it into what the API takes.
@@ -39,7 +43,7 @@ export function capacityOf(space: Space, layoutId: string) {
 export function bookingFormSchema(spaceOf: (id: string) => Space | undefined) {
 	return z
 		.object({
-			spaceId: z.string().min(1, "Pick a space"),
+			spaceId: z.string().min(1, "book.pickSpace"),
 			from: z.string(),
 			to: z.string(),
 			headcount: z.string(),
@@ -50,7 +54,7 @@ export function bookingFormSchema(spaceOf: (id: string) => Space | undefined) {
 				if (booking.to <= booking.from) {
 					ctx.addIssue({
 						code: "custom",
-						message: "It has to end after it starts",
+						message: message("endBeforeStart"),
 						path: ["to"],
 					});
 				}
@@ -59,15 +63,18 @@ export function bookingFormSchema(spaceOf: (id: string) => Space | undefined) {
 				const typed = booking.headcount.trim();
 				if (!space || !takesHeadcount(space) || typed === "") return;
 				const capacity = capacityOf(space, booking.layoutId);
-				const message = !/^\d+$/.test(typed)
-					? "A whole number of people"
+				const problem = !/^\d+$/.test(typed)
+					? { message: "book.wholeNumber" }
 					: Number(typed) < 1
-						? "At least 1 person"
+						? { message: "book.atLeastOne" }
 						: Number(typed) > capacity
-							? `${space.code} holds at most ${capacity} people`
+							? {
+									message: "book.spaceHolds",
+									params: { space: space.code, count: capacity },
+								}
 							: undefined;
-				if (message)
-					ctx.addIssue({ code: "custom", message, path: ["headcount"] });
+				if (problem)
+					ctx.addIssue({ code: "custom", ...problem, path: ["headcount"] });
 			},
 			// The times and the headcount are checked before a space is picked too.
 			{ when: ({ value }) => typeof value === "object" && value !== null },

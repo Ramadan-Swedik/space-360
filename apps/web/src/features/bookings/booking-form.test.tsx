@@ -1,9 +1,10 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { ORPCError } from "@orpc/server";
+import { refusal } from "@space-360/api/field-error";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { setLanguage } from "@/i18n";
 import { fakeServer } from "@/test/fake-server";
 
 mock.module("@/env", () => ({
@@ -129,11 +130,25 @@ test("a room asks how many people, up to what it holds", async () => {
 	});
 });
 
+test("a refusal on screen is worded again when the language changes", async () => {
+	create = () => {
+		throw refusal("CONFLICT", "spaceTaken");
+	};
+	const user = renderForm();
+	await pick(user, seat);
+	await user.click(screen.getByRole("button", { name: "Book" }));
+	await screen.findByRole("region", { name: "Fix these to continue" });
+
+	await act(() => setLanguage("ar"));
+	const summary = await screen.findByRole("region", {
+		name: "صحّح ما يلي للمتابعة",
+	});
+	expect(summary.textContent).toContain("هذه المساحة محجوزة في ذلك الوقت");
+});
+
 test("a slot someone else took: the server's answer is in the summary, which takes focus", async () => {
 	create = () => {
-		throw new ORPCError("CONFLICT", {
-			message: "This space is already booked for that time",
-		});
+		throw refusal("CONFLICT", "spaceTaken");
 	};
 	const user = renderForm();
 	await pick(user, seat);

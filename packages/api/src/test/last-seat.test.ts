@@ -93,9 +93,7 @@ test("ten customers at once for the last seat: one gets it, nine get 409", async
 	const statuses = answers.map((answer) => answer.status);
 	expect(statuses.toSorted()).toEqual([201, ...Array(9).fill(409)]);
 	for (const refused of answers.filter((answer) => answer.status === 409)) {
-		expect(refused.body.message).toBe(
-			"This space is already booked for that time",
-		);
+		expect(refused.body.message).toBe("spaceTaken");
 	}
 
 	// The winner's booking is saved, for the winner.

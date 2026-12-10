@@ -1,4 +1,4 @@
-import { ORPCError } from "@orpc/server";
+import { refusal } from "../field-error";
 
 import { publicProcedure } from "../index";
 
@@ -36,9 +36,7 @@ export const health = publicProcedure
 			// The reason stays in the server log; the public answer says only
 			// that the database can't be reached.
 			console.error("GET /api/health: database check failed", error);
-			throw new ORPCError("SERVICE_UNAVAILABLE", {
-				message: "The database can't be reached",
-			});
+			throw refusal("SERVICE_UNAVAILABLE", "databaseDown");
 		}
 		return { status: "ok" as const, database: "ok" as const };
 	});

@@ -110,6 +110,15 @@ Forms (TanStack Form, the kit in `components/form/`):
 - Gotchas the kit handles, so keep them: a plain schema hands every errored field a new array on each keystroke, which re-renders all of them (`stableSchema` keeps unchanged ones). form-core silently drops a first submit while an async check is pending (`useAppForm` sets `canSubmitWhenInvalid`, so a submit waits for the checks instead).
 - Component tests render the real form against `fakeServer()` (`src/test/fake-server.ts`: the real oRPC wire, with your handlers, installed as `globalThis.fetch`), in happy-dom with Testing Library. `mock.module` lasts for the whole run, so mock a module's full surface and don't rely on load order.
 
+Languages (i18next, `src/i18n/`):
+
+- Arabic is the first language, right to left; English is the second. The choice is kept in localStorage and sets `<html lang dir>`. Every word a person reads comes from `i18n/en.ts` and `ar.ts` (same keys, a test checks; Arabic has six plural forms, `_zero` to `_other`). Use `t()` from `useTranslation()` in components, so they re-render on a language change; `i18n.t()` only outside React (toasts).
+- Messages are keys with params, worded where they're shown. The API refuses with a key from `packages/api/src/messages.ts` (`refusal("CONFLICT", "spaceTaken")`, `fieldError(..., "hallSeats", { layout, count })`), which holds its English and Arabic words; the web loads them as the `api` namespace. Schema rules give keys too (`message("endBeforeStart")` or the app's own `"book.pickSpace"`). `say()` / `sayIssue()` in `i18n/say.ts` word them; a form keeps the issue, so a language change words it again.
+- Lay out by start and end, never left and right: `ps-`/`pe-`/`ms-`/`me-`/`start-`/`end-`/`text-start`/`text-end`. An arrow that means back or forward gets `rtl:rotate-180`.
+- Left-to-right islands: an email, a password, a link or a phone box gets `dir="ltr"`; a phone number or link inside an Arabic sentence is wrapped in U+2066…U+2069 (`ltr()` in the word files), or its groups show in reverse order.
+- Digits are 0-9 in both languages (ar-LY). Typed Arabic-Indic digits are read as 0-9 (`latinDigits()` from `@space-360/api/inputs`). Dates and times go through `lib/libya-time.ts`, which formats in the current language.
+- Tests read English: `src/test/dom.ts` sets it before each test. An Arabic test calls `setLanguage("ar")`.
+
 Shared shadcn components go in `packages/ui`: `npx shadcn@latest add <name> -c packages/ui`. The shadcn agent skill is in `.claude/skills/shadcn`.
 
 ## Conventions

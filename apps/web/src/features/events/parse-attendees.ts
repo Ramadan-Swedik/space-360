@@ -1,3 +1,5 @@
+import { latinDigits } from "@space-360/api/inputs";
+
 import { formatLibyanMobile } from "@/lib/phone";
 
 import type { AttendeeValues } from "./form-values";
@@ -12,12 +14,13 @@ const HEADER = /\b(name|phone|mobile)\b|الاسم|الهاتف|رقم/i;
 
 // People pasted from a spreadsheet or a message, one per line: a name and a
 // phone in either order, split by a tab, a comma or a semicolon, or only by
-// a space. A good number comes out as "091 234 5678". Blank lines and a
-// header line ("Name, Phone") are skipped.
+// a space, in Arabic too (، and ؛, Arabic-Indic digits). A good number comes
+// out as "091 234 5678". Blank lines and a header line ("Name, Phone") are
+// skipped.
 export function parseAttendees(text: string): AttendeeValues[] {
 	const people: AttendeeValues[] = [];
 	for (const line of text.split(/\r?\n/)) {
-		const person = parseLine(line.trim());
+		const person = parseLine(latinDigits(line).trim());
 		if (person) people.push(person);
 	}
 	return people;
@@ -26,7 +29,7 @@ export function parseAttendees(text: string): AttendeeValues[] {
 function parseLine(line: string): AttendeeValues | undefined {
 	if (!line) return undefined;
 	const cells = line
-		.split(/[\t,;]/)
+		.split(/[\t,;،؛]/)
 		.map((cell) => cell.trim())
 		.filter(Boolean);
 	let fullName: string;

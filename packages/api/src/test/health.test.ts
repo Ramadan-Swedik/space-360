@@ -46,7 +46,7 @@ test("503 when the database refuses the connection", async () => {
 	);
 	const { status, body } = await getHealth(refused);
 	expect(status).toBe(503);
-	expect(body.message).toBe("The database can't be reached");
+	expect(body.message).toBe("databaseDown");
 	// The reason is logged, not sent.
 	expect(JSON.stringify(body)).not.toContain("ECONNREFUSED");
 });

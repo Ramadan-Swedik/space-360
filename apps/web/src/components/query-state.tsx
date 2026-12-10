@@ -4,6 +4,7 @@ import { cn } from "@space-360/ui/lib/utils";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { formatLibyaTime } from "@/lib/libya-time";
 import { describeError } from "@/lib/query-client";
@@ -73,11 +74,12 @@ export function QueryState<TData>({
 	children: (data: TData) => ReactNode;
 }) {
 	const view = viewOf(query, isEmpty);
+	const { t } = useTranslation();
 
 	if (view.kind === "loading") {
 		return (
 			<div aria-busy="true" aria-live="polite">
-				<span className="sr-only">Loading</span>
+				<span className="sr-only">{t("query.loading")}</span>
 				{loading ?? (
 					<div className="grid gap-2">
 						<Skeleton className="h-8" />
@@ -103,7 +105,7 @@ export function QueryState<TData>({
 					disabled={query.isFetching}
 					onClick={() => query.refetch()}
 				>
-					{query.isFetching ? "Trying again…" : "Try again"}
+					{query.isFetching ? t("query.tryingAgain") : t("query.tryAgain")}
 				</Button>
 			</div>
 		);
@@ -143,6 +145,7 @@ function FreshnessLine({
 	updatedAt: number;
 	onRetry: () => void;
 }) {
+	const { t } = useTranslation();
 	return (
 		<p
 			aria-live="polite"
@@ -155,29 +158,30 @@ function FreshnessLine({
 		>
 			{freshness === "placeholder" && (
 				<>
-					<Loader2 className="size-3 animate-spin" /> Loading…
+					<Loader2 className="size-3 animate-spin" /> {t("query.loadingMore")}
 				</>
 			)}
 			{freshness === "refreshing" && (
 				<>
-					<Loader2 className="size-3 animate-spin" /> Refreshing…
+					<Loader2 className="size-3 animate-spin" /> {t("query.refreshing")}
 				</>
 			)}
 			{freshness === "refresh-failed" && (
 				<>
 					<AlertTriangle className="size-3" />
-					Couldn't refresh. Showing what loaded at {formatLibyaTime(updatedAt)}.
+					{t("query.refreshFailed", { time: formatLibyaTime(updatedAt) })}
 					<Button
 						size="xs"
 						variant="link"
 						className="h-auto p-0"
 						onClick={onRetry}
 					>
-						Try again
+						{t("query.tryAgain")}
 					</Button>
 				</>
 			)}
-			{freshness === "settled" && <>Updated {formatLibyaTime(updatedAt)}</>}
+			{freshness === "settled" &&
+				t("query.updated", { time: formatLibyaTime(updatedAt) })}
 		</p>
 	);
 }

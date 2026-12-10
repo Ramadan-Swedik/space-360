@@ -1,4 +1,5 @@
 import { useSelector } from "@tanstack/react-form";
+import { useTranslation } from "react-i18next";
 
 import { useFieldContext } from "./context";
 import {
@@ -16,6 +17,9 @@ import {
 // typing in one field re-renders that field and nothing else.
 export function useFieldControl<TValue>() {
 	const field = useFieldContext<TValue>();
+	// Errors are kept as keys and worded here, so a language change words
+	// them again.
+	useTranslation();
 	const submitted = useSelector(
 		field.form.store,
 		(state) => state.submissionAttempts > 0,

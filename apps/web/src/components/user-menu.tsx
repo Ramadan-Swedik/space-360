@@ -10,11 +10,13 @@ import {
 } from "@space-360/ui/components/dropdown-menu";
 import { Skeleton } from "@space-360/ui/components/skeleton";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
 import { authClient } from "@/lib/auth-client";
 
 export default function UserMenu() {
 	const navigate = useNavigate();
+	const { t } = useTranslation();
 	const { data: session, isPending } = authClient.useSession();
 
 	if (isPending) {
@@ -24,7 +26,7 @@ export default function UserMenu() {
 	if (!session) {
 		return (
 			<Link to="/login">
-				<Button variant="outline">Sign In</Button>
+				<Button variant="outline">{t("account.signIn")}</Button>
 			</Link>
 		);
 	}
@@ -36,9 +38,9 @@ export default function UserMenu() {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="bg-card">
 				<DropdownMenuGroup>
-					<DropdownMenuLabel>My Account</DropdownMenuLabel>
+					<DropdownMenuLabel>{t("account.mine")}</DropdownMenuLabel>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem>{session.user.email}</DropdownMenuItem>
+					<DropdownMenuItem dir="ltr">{session.user.email}</DropdownMenuItem>
 					<DropdownMenuItem
 						variant="destructive"
 						onClick={() => {
@@ -53,7 +55,7 @@ export default function UserMenu() {
 							});
 						}}
 					>
-						Sign Out
+						{t("account.signOut")}
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 			</DropdownMenuContent>

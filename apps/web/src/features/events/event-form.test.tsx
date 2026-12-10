@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { setLanguage } from "@/i18n";
 import { fakeServer } from "@/test/fake-server";
 
 mock.module("@/env", () => ({
@@ -249,11 +250,7 @@ test("a submit pressed while a check is still out waits for its answer", async (
 
 test("the server's refusal lands on From and stays until something it's about changes", async () => {
 	create = () => {
-		throw fieldError(
-			"CONFLICT",
-			["when", "startsAt"],
-			"The hall is booked for part of that time",
-		);
+		throw fieldError("CONFLICT", ["when", "startsAt"], "hallTaken");
 	};
 	const user = renderForm();
 	await pickHall(user, theatre);
@@ -302,6 +299,24 @@ test("a pasted list shows each person's problem on their own row, at once", asyn
 		within(person(1)).getByLabelText("Full name"),
 	);
 	expect(screen.getByText("Added 4 people from the pasted list.")).toBeTruthy();
+});
+
+test("in Arabic, the form and a pasted list's problems read in Arabic", async () => {
+	await setLanguage("ar");
+	const user = renderForm();
+	await user.click(screen.getByRole("button", { name: "الصق قائمة" }));
+	await user.click(screen.getByLabelText(/شخص في كل سطر/));
+	await user.paste("سلمى علي، ٠٩١ ٢٣٤ ٥٦٧٨\nمنى فتحي، 081 234 5678");
+	await user.click(screen.getByRole("button", { name: "أضف إلى القائمة" }));
+
+	// Two is its own form in Arabic.
+	expect(screen.getByText("أُضيف شخصان من القائمة الملصقة.")).toBeTruthy();
+	const second = screen.getByRole("group", { name: "الشخص 2" });
+	expect(errorsOf(within(second).getByLabelText("الهاتف"))).toEqual([
+		"رقم محمول ليبي، مثل ⁦091 234 5678⁩",
+	]);
+	const first = screen.getByRole("group", { name: "الشخص 1" });
+	expect(errorsOf(within(first).getByLabelText("الهاتف"))).toEqual([]);
 });
 
 test("after a failed submit, a pasted row's problem is listed as a link to it", async () => {
@@ -376,4 +391,14 @@ test("closing the sign-up page drops its link's problem, so the event can be boo
 	expect(toasts).toEqual([
 		expect.stringMatching(/^Main hall is held for your event, /),
 	]);
+});
+
+test("a count typed in Arabic-Indic digits is read as a number", async () => {
+	const user = renderForm();
+	await pickHall(user, theatre);
+	const count = screen.getByLabelText("How many people");
+	await user.type(count, "٤٠");
+	expect(count).toHaveProperty("value", "40");
+	await user.click(screen.getByRole("button", { name: "One more" }));
+	expect(count).toHaveProperty("value", "41");
 });
