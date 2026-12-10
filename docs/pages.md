@@ -49,8 +49,16 @@ One centred column (`max-w-md`). Sign in ("Welcome back": email, password) or Cr
 - **Book** section:
   - *Book by typing*: a dashed box with a text area ("Roof meeting room for 8 next Tuesday from 10 to 12"), a *Fill the form* button and an AI notice. The answer fills the form. A muted box then says "Check the form below, then press Book. Nothing is booked yet." with a "Still to choose:" list and *Clear the draft*.
   - The booking form: space, from and to, people ("Optional, up to N"), layout for the hall, and *Book*. A taken slot comes back as a normal refusal on the form (409), not a crash.
-- **Spaces** section: the board for that day, grouped by floor (a small uppercase floor name, then a bordered list). Each row: the code in mono (`S-01`, `M-01`, `H-01`), the name · capacity, then "Free all day", "Out of service" or small chips with the taken times (yours marked). Seeded today: 1st floor hall H-01 (64, theatre layout); 2nd floor desks S-01 to S-20; Roof meeting room M-01 (14).
+- **Spaces** section (a stand-in for the map, see below): the board for that day, grouped by floor (a small uppercase floor name, then a bordered list). Each row: the code in mono (`S-01`, `M-01`, `H-01`), the name · capacity, then "Free all day", "Out of service" or small chips with the taken times (yours marked). Seeded today: 1st floor hall H-01 (64, theatre layout); 2nd floor desks S-01 to S-20; Roof meeting room M-01 (14).
 - **My bookings** section: upcoming bookings, one row each: code, time · space name, status ("Held, not paid", "Paid", "Checked in"…), and *Cancel* for a held one (the row turns grey and "Cancelled" is struck through at once; it goes back if the server refuses).
+
+### The floor map: how a member is meant to choose a place (planned, the main UI work)
+`docs/design.md` says "2D floor map now, 3D later" and "subscriber: book on the floor map", with a `/map` page. The list on `/book` is only a stand-in until the map exists.
+- **What the member sees**: one floor at a time (tabs or a switch: 1st floor, 2nd floor, Roof), drawn as a clean 2D plan. Every bookable place (the 20 desks S-01 to S-20, the roof meeting room M-01, the event hall H-01, the private offices later) is a shape on the plan, with its code. For the day and hours picked, each place shows free, taken, yours or out of service, and the state is never told by colour alone. Tapping a free place opens the booking with that place already chosen; tapping a taken one shows when it is free.
+- **Phone first**: the plan fits the screen width and can be zoomed and panned; the places are big enough to tap. In Arabic the controls follow right to left, but the plan itself is a drawing and does not mirror.
+- **3D later** reads the same data (`floors.map_svg_key`, `spaces.map_x/y/w/h`); nothing about 3D is built now.
+- **What exists**: only the database columns. The floor plans aren't drawn, no space has a position, and `GET /api/spaces` doesn't return them yet. Those come from the data and API side (`packages/db`, `packages/api`); the UI builds the map component against them.
+- **The drawings**: redraw the client's floor sketches as clean SVG. Never put the scanned sketches in the repo: they carry a handwritten name.
 
 ### `/org`: book a hall for an event
 "Book a hall for an event". One long form in fieldsets: **Hall** (hall, then its layout and seats), **When** (day, from, to, with a live line "Nothing booked in this hall that day" or "Booked that day: 10:00–12:00"), **How many people**, **Who's coming** (rows of full name + phone with remove; *Add a person*; *Paste a list* takes lines copied from a spreadsheet or a chat), **Sign-up page** (a switch for an open event, plus its link `/e/<slug>`), then *Book the hall*.
@@ -76,7 +84,7 @@ Still the starter page: "Dashboard", "Welcome {name}", and a test API line. It s
 1. `/login` → Create an account. They are now a `subscriber`.
 2. `/apply` → pick a plan → send. The row shows "Waiting for an answer".
 3. Reception accepts → the row says "Accepted: come and sign the contract". The contract, the ID check and the payment happen at the desk, on paper.
-4. `/book` → pick a day → type the booking or fill the form → *Book*. It appears in My bookings as "Held, not paid" until reception or the admin confirms the payment (cash, or a bank-transfer receipt; not built yet).
+4. `/book` → pick a day → choose the place on the floor map (today: the list), or type the booking → *Book*. It appears in My bookings as "Held, not paid" until reception or the admin confirms the payment (cash, or a bank-transfer receipt; not built yet).
 5. *Later*: they go through the gate by scanning the gate screen's code with their phone (passkey), and see their plan and balances on the dashboard.
 
 **An organization's contact** (a subscriber account)
@@ -102,6 +110,7 @@ Today the admin sees exactly what reception sees. Better Auth's admin endpoints 
 | `/admin/plans` | admin | Edit plans and prices |
 | Payment receipts | admin | Open a transfer PDF and accept or reject it |
 | Attendee approval | admin | Approve or reject an event's list |
-| Floors and spaces, 2D map | admin | Spaces placed on each floor's plan |
+| The floor map (`/map`, and on `/book`) | subscriber, staff | Choose a place on the 2D plan of each floor; 3D later |
+| Floors and spaces | admin | Place the spaces on each floor's plan |
 | `/e/:slug` | public | Sign up for an open event: name and phone |
 | Gate screen | the tablet at the gate | Four lane codes that change every 5 s, the camera for paper passes, "Offline: reception will let you in" |
