@@ -3,6 +3,7 @@ import { Textarea } from "@space-360/ui/components/textarea";
 import { Plus, X } from "lucide-react";
 import { useId, useState } from "react";
 import { flushSync } from "react-dom";
+import { useTranslation } from "react-i18next";
 
 import { withFieldGroup } from "@/components/form";
 import { fieldId } from "@/components/form/errors";
@@ -18,27 +19,35 @@ export const AttendeeRow = withFieldGroup({
 	defaultValues: nobody,
 	props: { index: 0, onRemove: () => {} },
 	render: function AttendeeRow({ group, index, onRemove }) {
+		const { t } = useTranslation();
 		return (
 			<fieldset className="grid grid-cols-[1.5rem_1fr_1fr_auto] items-start gap-2">
-				<legend className="sr-only">Person {index + 1}</legend>
+				<legend className="sr-only">
+					{t("attendees.person", { number: index + 1 })}
+				</legend>
 				<span
 					aria-hidden
-					className="text-muted-foreground pt-6 text-right text-xs"
+					className="text-muted-foreground pt-6 text-end text-xs"
 				>
 					{index + 1}
 				</span>
 				<group.AppField name="fullName">
-					{(field) => <field.TextField label="Full name" autoComplete="off" />}
+					{(field) => (
+						<field.TextField
+							label={t("attendees.fullName")}
+							autoComplete="off"
+						/>
+					)}
 				</group.AppField>
 				<group.AppField name="phone">
-					{(field) => <field.PhoneField label="Phone" />}
+					{(field) => <field.PhoneField label={t("attendees.phone")} />}
 				</group.AppField>
 				<Button
 					type="button"
 					variant="ghost"
 					size="icon"
 					className="mt-5"
-					aria-label={`Remove person ${index + 1}`}
+					aria-label={t("attendees.remove", { number: index + 1 })}
 					onClick={onRemove}
 				>
 					<X />
@@ -58,6 +67,7 @@ export const AttendeeList = withFieldGroup({
 		const [pasting, setPasting] = useState(false);
 		const [pasted, setPasted] = useState("");
 		const pasteId = useId();
+		const { t } = useTranslation();
 		const formId = group.form.formId;
 		const focusPerson = (index: number) =>
 			document
@@ -80,12 +90,12 @@ export const AttendeeList = withFieldGroup({
 						const left = list.state.value.length;
 						if (left === 0) document.getElementById(`${listId}-add`)?.focus();
 						else focusPerson(Math.min(index, left - 1));
-						say(`Removed person ${index + 1}. ${left} on the list.`);
+						say(t("attendees.removed", { number: index + 1, left }));
 					};
 					const addPasted = () => {
 						const found = parseAttendees(pasted);
 						if (found.length === 0) {
-							say("No names or numbers found in the pasted text.");
+							say(t("attendees.noneFound"));
 							return;
 						}
 						const first = people.length;
@@ -110,15 +120,13 @@ export const AttendeeList = withFieldGroup({
 						setPasted("");
 						setPasting(false);
 						focusPerson(first);
-						say(
-							`Added ${found.length} ${found.length === 1 ? "person" : "people"} from the pasted list.`,
-						);
+						say(t("attendees.added", { count: found.length }));
 					};
 
 					return (
 						<list.ListField
-							legend="Who's coming"
-							hint="Optional: the admin approves the list before the event."
+							legend={t("attendees.legend")}
+							hint={t("attendees.hint")}
 						>
 							{people.length > 0 && (
 								<div className="grid gap-2">
@@ -144,7 +152,7 @@ export const AttendeeList = withFieldGroup({
 									size="sm"
 									onClick={add}
 								>
-									<Plus /> Add a person
+									<Plus /> {t("attendees.add")}
 								</Button>
 								<Button
 									type="button"
@@ -154,7 +162,7 @@ export const AttendeeList = withFieldGroup({
 									aria-controls={pasteId}
 									onClick={() => setPasting((open) => !open)}
 								>
-									Paste a list
+									{t("attendees.paste")}
 								</Button>
 							</div>
 
@@ -164,21 +172,18 @@ export const AttendeeList = withFieldGroup({
 										htmlFor={`${pasteId}-text`}
 										className="text-xs font-medium"
 									>
-										One person per line: name and phone, from a spreadsheet or a
-										message
+										{t("attendees.pasteLabel")}
 									</label>
 									<Textarea
 										id={`${pasteId}-text`}
 										rows={5}
 										value={pasted}
-										placeholder={
-											"Salma Ali, 091 234 5678\nOmar Saleh\t092 345 6789"
-										}
+										placeholder={t("attendees.pasteExample")}
 										onChange={(event) => setPasted(event.target.value)}
 									/>
 									<div>
 										<Button type="button" size="sm" onClick={addPasted}>
-											Add to the list
+											{t("attendees.addPasted")}
 										</Button>
 									</div>
 								</div>

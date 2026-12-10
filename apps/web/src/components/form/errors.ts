@@ -1,7 +1,8 @@
 import { ORPCError } from "@orpc/client";
 import type { AnyFieldMeta, AnyFormApi } from "@tanstack/react-form";
 
-import { describeError } from "@/lib/query-client";
+import { sayIssue } from "@/i18n/say";
+import { errorMessage, type Message } from "@/lib/query-client";
 
 // A field's errors come in three kinds, and the kit treats them differently:
 //
@@ -47,21 +48,11 @@ function messagesWhere(
 	for (const [key, error] of Object.entries(meta.errorMap)) {
 		if (!show(key as ErrorKey)) continue;
 		for (const one of Array.isArray(error) ? error : [error]) {
-			const text = errorText(one);
+			const text = sayIssue(one);
 			if (text && !messages.includes(text)) messages.push(text);
 		}
 	}
 	return messages;
-}
-
-// The schema's errors are issues ({ message }); validators and the server
-// give strings.
-function errorText(error: unknown): string | undefined {
-	if (typeof error === "string") return error || undefined;
-	if (error && typeof error === "object" && "message" in error) {
-		return String(error.message);
-	}
-	return undefined;
 }
 
 // The form's name for an API issue path: ["attendees", 3, "phone"] is
@@ -75,7 +66,11 @@ export function fieldNameOf(path: readonly PropertyKey[]): string {
 	return name;
 }
 
-type Issue = { message: string; path: PropertyKey[] };
+type Issue = {
+	message: string;
+	path: PropertyKey[];
+	params?: Record<string, unknown>;
+};
 
 // The issues of a refused request: input validation and the API's
 // fieldError() both send data.issues.
@@ -92,7 +87,7 @@ function issuesOf(error: unknown): Issue[] {
 function setServerError(
 	form: AnyFormApi,
 	name: string,
-	message: string | undefined,
+	message: Message | undefined,
 ) {
 	form.setFieldMeta(name, (prev) => ({
 		...prev,
@@ -116,21 +111,30 @@ export function showServerErrors(
 	error: unknown,
 	rename: Record<string, string> = {},
 ) {
-	let formMessage: string | undefined;
-	const onFields = new Map<string, string>();
+	let formMessage: Message | undefined;
+	const onFields = new Map<string, Message>();
 	for (const issue of issuesOf(error)) {
 		const apiName = fieldNameOf(issue.path);
 		const name = rename[apiName] ?? apiName;
+		// Kept as the issue ({ message, params }), so it's worded when shown,
+		// in whatever language is on screen then.
+		const said = { message: issue.message, params: issue.params };
 		if (name && form.getFieldMeta(name)) {
-			if (!onFields.has(name)) onFields.set(name, issue.message);
+			if (!onFields.has(name)) onFields.set(name, said);
 		} else {
-			formMessage ??= issue.message;
+			formMessage ??= said;
 		}
 	}
-	if (onFields.size === 0) formMessage ??= describeError(error);
+	if (onFields.size === 0) formMessage ??= errorMessage(error);
 
 	for (const [name, message] of onFields) setServerError(form, name, message);
 	if (formMessage) form.setErrorMap({ onServer: formMessage });
+}
+
+// A refusal about the form as a whole, from a server that isn't the API
+// (Better Auth): shown in the error summary, worded when shown.
+export function showFormError(form: AnyFormApi, message: Message) {
+	form.setErrorMap({ onServer: message });
 }
 
 // Every submit asks the server again, so its earlier answers go first.

@@ -38,3 +38,17 @@ test("nothing to add from empty or blank text", () => {
 	expect(parseAttendees("")).toEqual([]);
 	expect(parseAttendees("\n  \n\t\n")).toEqual([]);
 });
+
+test("an Arabic list: Arabic commas and semicolons, Arabic-Indic digits", () => {
+	const pasted = [
+		"الاسم، الهاتف",
+		"سلمى علي، ٠٩١ ٢٣٤ ٥٦٧٨",
+		"٠٩٢٣٤٥٦٧٨٩؛ عمر صالح",
+		"هدى منصور ٠٩٤ ٥٦٧ ٨٩٠١",
+	].join("\n");
+	expect(parseAttendees(pasted)).toEqual([
+		{ fullName: "سلمى علي", phone: "091 234 5678" },
+		{ fullName: "عمر صالح", phone: "092 345 6789" },
+		{ fullName: "هدى منصور", phone: "094 567 8901" },
+	]);
+});

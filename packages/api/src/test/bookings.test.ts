@@ -137,7 +137,7 @@ test("409: the space is already booked for part of that time", async () => {
 	expect(status).toBe(409);
 	expect(body).toMatchObject({
 		code: "CONFLICT",
-		message: "This space is already booked for that time",
+		message: "spaceTaken",
 	});
 });
 
@@ -153,7 +153,7 @@ test("two requests for the same slot at once: one 201, one 409", async () => {
 test("409: an out-of-service space takes no bookings", async () => {
 	const { status, body } = await postBooking(room({ spaceId: brokenRoomId }));
 	expect(status).toBe(409);
-	expect(body.message).toBe("This space is out of service");
+	expect(body.message).toBe("spaceOutOfService");
 });
 
 test("400: the end isn't after the start, or a field is wrong", async () => {
@@ -184,7 +184,10 @@ test("400: the layout must be the space's own, and the headcount fit it", async 
 		endsAt: at("17:00"),
 	});
 	expect(tooMany.status).toBe(400);
-	expect(tooMany.body.message).toBe("This space holds at most 40 people");
+	expect(tooMany.body).toMatchObject({
+		message: "spaceHolds",
+		data: { params: { count: 40 } },
+	});
 
 	const fits = await postBooking({
 		spaceId: hallId,

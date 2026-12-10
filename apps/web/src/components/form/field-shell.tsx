@@ -1,6 +1,7 @@
 import { Label } from "@space-360/ui/components/label";
 import { cn } from "@space-360/ui/lib/utils";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { FieldControl } from "./use-field-control";
 
@@ -57,6 +58,7 @@ export function FieldErrors({ control }: { control: ShellControl }) {
 // form, so its progress and its answer are announced. On screen it says
 // "Checking…"; the answer itself shows as the field's error.
 function CheckStatus({ control }: { control: ShellControl }) {
+	const { t } = useTranslation();
 	return (
 		<span
 			id={control.ids.status}
@@ -64,7 +66,7 @@ function CheckStatus({ control }: { control: ShellControl }) {
 			className="text-muted-foreground text-xs"
 		>
 			{control.checking ? (
-				"Checking…"
+				t("form.checking")
 			) : (
 				<span className="sr-only">{control.checkAnswers.join(". ")}</span>
 			)}

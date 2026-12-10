@@ -118,11 +118,11 @@ test("409: a paid or finished booking stays as it is", async () => {
 	for (const id of [paid, inside]) {
 		const { status, body } = await cancel(id);
 		expect(status).toBe(409);
-		expect(body.message).toContain("reception");
+		expect(body.message).toBe("bookingPaid");
 	}
 	const { status, body } = await cancel(over);
 	expect(status).toBe(409);
-	expect(body.message).toContain("over");
+	expect(body.message).toBe("bookingOver");
 
 	expect(await statusOf(paid)).toBe("confirmed");
 	expect(await statusOf(inside)).toBe("checked_in");

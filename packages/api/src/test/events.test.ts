@@ -41,10 +41,14 @@ function event(changes: Record<string, unknown> = {}) {
 const create = (body: unknown) =>
 	callApi(db, "POST", "/api/events", { body, session: organizer });
 
-// The field each refusal is about, as "path: message".
-const issues = (body: {
-	data?: { issues?: { path: unknown[]; message: string }[] };
-}) => (body.data?.issues ?? []).map((i) => `${i.path.join(".")}: ${i.message}`);
+// The field each refusal is about, as "path: message {params}". The message
+// is a key from messages.ts; the app words it.
+type Issue = { path: unknown[]; message: string; params?: object };
+const issues = (body: { data?: { issues?: Issue[] } }) =>
+	(body.data?.issues ?? []).map(
+		(i) =>
+			`${i.path.join(".")}: ${i.message}${i.params ? ` ${JSON.stringify(i.params)}` : ""}`,
+	);
 
 beforeAll(async () => {
 	db = await freshTestDb();
@@ -136,25 +140,25 @@ test("input errors name their field, down to the person on the list", async () =
 
 	expect(res.status).toBe(400);
 	expect(issues(res.body)).toEqual([
-		"attendees.1.fullName: Write the full name",
-		"attendees.1.phone: A Libyan mobile number, like 091 234 5678",
-		"attendees.2.phone: Already on the list (person 1)",
+		"attendees.1.fullName: fullNameRequired",
+		"attendees.1.phone: phoneNotLibyan",
+		'attendees.2.phone: listRepeats {"person":1}',
 	]);
 });
 
 test("the hall's own rules name their field too", async () => {
 	expect(issues((await create(event({ headcount: 70 }))).body)).toEqual([
-		"headcount: Set as theatre, the hall seats 64",
+		'headcount: hallSeats {"layout":"theatre","count":64}',
 	]);
 	expect(issues((await create(event({ headcount: 1 }))).body)).toEqual([
-		"attendees: More people on the list than the headcount",
+		"attendees: listOverHeadcount",
 	]);
 	expect(
 		issues(
 			(await create(event({ hall: { spaceId: roomId, layoutId: theatreId } })))
 				.body,
 		),
-	).toEqual(["hall.spaceId: Events are held in a hall"]);
+	).toEqual(["hall.spaceId: eventsInHalls"]);
 });
 
 test("409s say which field: the time when the hall is taken, the link when it's used", async () => {
@@ -171,9 +175,7 @@ test("409s say which field: the time when the hall is taken, the link when it's 
 		}),
 	);
 	expect(overlapping.status).toBe(409);
-	expect(issues(overlapping.body)).toEqual([
-		"when.startsAt: The hall is booked for part of that time",
-	]);
+	expect(issues(overlapping.body)).toEqual(["when.startsAt: hallTaken"]);
 
 	const sameLink = await create(
 		event({
@@ -185,9 +187,7 @@ test("409s say which field: the time when the hall is taken, the link when it's 
 		}),
 	);
 	expect(sameLink.status).toBe(409);
-	expect(issues(sameLink.body)).toEqual([
-		"signup.slug: Another event has this link",
-	]);
+	expect(issues(sameLink.body)).toEqual(["signup.slug: linkTaken"]);
 	// Nothing half-saved: the refused event left no booking and no list.
 	expect(await db.$count(bookings)).toBe(1);
 	expect(await db.$count(bookingAttendees)).toBe(2);
@@ -218,6 +218,10 @@ test("Libyan mobile numbers are read the usual ways", () => {
 		"912345678",
 		"+218 91 234 5678",
 		"00218-91-234-5678",
+		// Arabic keyboards type Arabic-Indic digits, Persian ones Eastern.
+		"٠٩١ ٢٣٤ ٥٦٧٨",
+		"+٢١٨ ٩١ ٢٣٤ ٥٦٧٨",
+		"۰۹۱۲۳۴۵۶۷۸",
 	]) {
 		expect(libyanMobile(typed)).toBe("+218912345678");
 	}

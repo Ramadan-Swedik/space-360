@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-
 import type { Space } from "@/features/spaces/queries";
+import { setLanguage } from "@/i18n";
+import { sayIssue } from "@/i18n/say";
 
 import {
 	type BookingFormValues,
@@ -46,7 +47,7 @@ const booking = (change: Partial<BookingFormValues>) => ({
 
 function problems(values: BookingFormValues) {
 	return (schema.safeParse(values).error?.issues ?? []).map(
-		(issue) => `${issue.path.join(".")}: ${issue.message}`,
+		(issue) => `${issue.path.join(".")}: ${sayIssue(issue)}`,
 	);
 }
 
@@ -56,6 +57,16 @@ test("a space and an end after the start", () => {
 		problems(booking({ spaceId: "seat", from: "10:00", to: "10:00" })),
 	).toEqual(["to: It has to end after it starts"]);
 	expect(problems(booking({ spaceId: "seat" }))).toEqual([]);
+});
+
+test("a time left empty is asked for, not compared", () => {
+	expect(problems(booking({ spaceId: "seat", from: "", to: "" }))).toEqual([
+		"from: Pick a start time",
+		"to: Pick an end time",
+	]);
+	expect(problems(booking({ spaceId: "seat", from: "14:00", to: "" }))).toEqual(
+		["to: Pick an end time"],
+	);
 });
 
 test("how many people: optional, a whole number, up to what the space or layout holds", () => {
@@ -76,6 +87,19 @@ test("how many people: optional, a whole number, up to what the space or layout 
 			booking({ spaceId: "hall", headcount: "70", layoutId: "theatre" }),
 		),
 	).toEqual(["headcount: H-01 holds at most 64 people"]);
+});
+
+test("in Arabic, the count picks the plural form", async () => {
+	await setLanguage("ar");
+	expect(problems(booking({ spaceId: "room", headcount: "9" }))).toEqual([
+		"headcount: تتسع M-01 لـ 8 أشخاص على الأكثر",
+	]);
+	expect(
+		problems(
+			booking({ spaceId: "hall", headcount: "70", layoutId: "theatre" }),
+		),
+	).toEqual(["headcount: تتسع H-01 لـ 64 شخصًا على الأكثر"]);
+	expect(problems(emptyBooking())).toEqual(["spaceId: اختر مساحة"]);
 });
 
 test("a seat is one person: a headcount left from another space is neither checked nor sent", () => {

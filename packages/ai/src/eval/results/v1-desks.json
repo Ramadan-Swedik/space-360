@@ -1,0 +1,213 @@
+{
+	"summary": {
+		"at": "2026-12-10T14:47:39.224Z",
+		"via": "claude",
+		"model": "claude-haiku-5-5, claude-sonnet-5-5",
+		"cases": 10,
+		"errors": 2,
+		"wrong": 0,
+		"missed": 2,
+		"guesses": 0,
+		"failed": 0,
+		"ms": 45151,
+		"inputTokens": 27261,
+		"outputTokens": 4986,
+		"costUsd": 0.0567
+	},
+	"rows": [
+		{
+			"id": "R01",
+			"text": "Room 1 for 8 people next Tuesday from 10 to 12.",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-15",
+				"start": "10:00",
+				"end": "12:00",
+				"people": 8,
+				"missing": []
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2855,
+			"outputTokens": 601,
+			"costUsd": 0.006625999999999999,
+			"ms": 5312
+		},
+		{
+			"id": "R02",
+			"text": "A desk tomorrow morning please.",
+			"errors": [
+				{
+					"field": "people",
+					"kind": "missed",
+					"right": 1,
+					"got": null
+				}
+			],
+			"draft": {
+				"space": "Open area",
+				"date": "2026-12-10",
+				"start": null,
+				"end": null,
+				"people": null,
+				"missing": ["start", "end", "people"]
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2832,
+			"outputTokens": 593,
+			"costUsd": 0.005978300000000001,
+			"ms": 4883
+		},
+		{
+			"id": "R03",
+			"text": "We are 14, Room 2 on Thursday from 10 to 1.",
+			"errors": [],
+			"draft": {
+				"space": "Room 2",
+				"date": "2026-12-10",
+				"start": "10:00",
+				"end": "13:00",
+				"people": 14,
+				"missing": []
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2855,
+			"outputTokens": 558,
+			"costUsd": 0.0062094,
+			"ms": 4619
+		},
+		{
+			"id": "R04",
+			"text": "أبي Room 1 يوم الأحد من 1 إلى 3 الظهر، إحنا 5",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-13",
+				"start": "13:00",
+				"end": "15:00",
+				"people": 5,
+				"missing": []
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2879,
+			"outputTokens": 587,
+			"costUsd": 0.0058037,
+			"ms": 5261
+		},
+		{
+			"id": "R05",
+			"text": "Same as last week.",
+			"errors": [],
+			"draft": {
+				"space": null,
+				"date": null,
+				"start": null,
+				"end": null,
+				"people": null,
+				"missing": ["space", "date", "start", "end", "people"]
+			},
+			"model": "claude-sonnet-5-5",
+			"inputTokens": 1542,
+			"outputTokens": 168,
+			"costUsd": 0.0040649,
+			"ms": 3963
+		},
+		{
+			"id": "R06",
+			"text": "Room 1 on the 16th, 9:30 to 11, for 10 of us.",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-16",
+				"start": "09:30",
+				"end": "11:00",
+				"people": 10,
+				"missing": []
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2862,
+			"outputTokens": 374,
+			"costUsd": 0.0046953,
+			"ms": 3782
+		},
+		{
+			"id": "R07",
+			"text": "Hot desk for two on Saturday, 2pm till closing.",
+			"errors": [],
+			"draft": {
+				"space": "Open area",
+				"date": "2026-12-12",
+				"start": "14:00",
+				"end": null,
+				"people": 2,
+				"missing": ["end"]
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2850,
+			"outputTokens": 568,
+			"costUsd": 0.0058032000000000005,
+			"ms": 4366
+		},
+		{
+			"id": "R08",
+			"text": "Room 2 next Monday at 9 for one hour, 3 people.",
+			"errors": [],
+			"draft": {
+				"space": "Room 2",
+				"date": "2026-12-14",
+				"start": "09:00",
+				"end": "10:00",
+				"people": 3,
+				"missing": []
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2854,
+			"outputTokens": 468,
+			"costUsd": 0.005770900000000001,
+			"ms": 4105
+		},
+		{
+			"id": "R09",
+			"text": "نبي مكتب في المساحة المفتوحة بكرة من 9 لين 5",
+			"errors": [
+				{
+					"field": "people",
+					"kind": "missed",
+					"right": 1,
+					"got": null
+				}
+			],
+			"draft": {
+				"space": "Open area",
+				"date": "2026-12-10",
+				"start": "09:00",
+				"end": "17:00",
+				"people": null,
+				"missing": ["people"]
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2867,
+			"outputTokens": 586,
+			"costUsd": 0.006054100000000001,
+			"ms": 4463
+		},
+		{
+			"id": "R10",
+			"text": "Room 1, 11 people, 16 Dec, from 14:00 to 11:00.",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-16",
+				"start": "14:00",
+				"end": null,
+				"people": 11,
+				"missing": ["end"]
+			},
+			"model": "claude-haiku-5-5, claude-sonnet-5-5",
+			"inputTokens": 2865,
+			"outputTokens": 483,
+			"costUsd": 0.005742,
+			"ms": 4397
+		}
+	]
+}

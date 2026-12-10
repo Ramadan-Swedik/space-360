@@ -5,6 +5,7 @@ import z from "zod";
 import { fieldError } from "../field-error";
 import { protectedProcedure } from "../index";
 import { attendeeList, signupSlug } from "../inputs";
+import { message } from "../messages";
 
 export const createEventInput = z
 	.object({
@@ -12,7 +13,7 @@ export const createEventInput = z
 		when: z
 			.object({ startsAt: z.coerce.date(), endsAt: z.coerce.date() })
 			.refine((when) => when.endsAt > when.startsAt, {
-				message: "It has to end after it starts",
+				message: message("endBeforeStart"),
 				path: ["endsAt"],
 			}),
 		headcount: z.int().positive(),
@@ -21,7 +22,7 @@ export const createEventInput = z
 		attendees: attendeeList.default([]),
 	})
 	.refine((event) => event.attendees.length <= event.headcount, {
-		message: "More people on the list than the headcount",
+		message: message("listOverHeadcount"),
 		path: ["attendees"],
 	});
 
@@ -47,36 +48,27 @@ export const eventsRouter = {
 				with: { layouts: true },
 			});
 			if (!hall) {
-				throw fieldError("NOT_FOUND", ["hall", "spaceId"], "No such hall");
+				throw fieldError("NOT_FOUND", ["hall", "spaceId"], "noSuchHall");
 			}
 			if (hall.kind !== "hall") {
-				throw fieldError(
-					"BAD_REQUEST",
-					["hall", "spaceId"],
-					"Events are held in a hall",
-				);
+				throw fieldError("BAD_REQUEST", ["hall", "spaceId"], "eventsInHalls");
 			}
 			if (hall.status === "out_of_service") {
-				throw fieldError(
-					"CONFLICT",
-					["hall", "spaceId"],
-					"This hall is out of service",
-				);
+				throw fieldError("CONFLICT", ["hall", "spaceId"], "hallOutOfService");
 			}
 			const layout = hall.layouts.find((l) => l.id === input.hall.layoutId);
 			if (!layout) {
 				throw fieldError(
 					"BAD_REQUEST",
 					["hall", "layoutId"],
-					"That layout isn't one of this hall's",
+					"layoutNotThisHall",
 				);
 			}
 			if (input.headcount > layout.capacity) {
-				throw fieldError(
-					"BAD_REQUEST",
-					["headcount"],
-					`Set as ${layout.name}, the hall seats ${layout.capacity}`,
-				);
+				throw fieldError("BAD_REQUEST", ["headcount"], "hallSeats", {
+					layout: layout.name,
+					count: layout.capacity,
+				});
 			}
 
 			try {
@@ -120,21 +112,13 @@ export const eventsRouter = {
 				const pg = pgError(error);
 				// bookings_no_overlap: the hall is held for part of that time.
 				if (pg?.code === "23P01") {
-					throw fieldError(
-						"CONFLICT",
-						["when", "startsAt"],
-						"The hall is booked for part of that time",
-					);
+					throw fieldError("CONFLICT", ["when", "startsAt"], "hallTaken");
 				}
 				if (
 					pg?.code === "23505" &&
 					pg.constraint === "bookings_signup_slug_key"
 				) {
-					throw fieldError(
-						"CONFLICT",
-						["signup", "slug"],
-						"Another event has this link",
-					);
+					throw fieldError("CONFLICT", ["signup", "slug"], "linkTaken");
 				}
 				throw error;
 			}

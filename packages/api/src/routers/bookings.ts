@@ -1,11 +1,13 @@
-import { ORPCError } from "@orpc/server";
 import { pgError } from "@space-360/db/errors";
 import { bookings } from "@space-360/db/schema/bookings";
 import { and, eq } from "drizzle-orm";
 import z from "zod";
 
+import { refusal } from "../field-error";
 import { protectedProcedure } from "../index";
 import { libyaDay } from "../libya-time";
+import { message } from "../messages";
+import { draftBooking } from "./booking-draft";
 
 // The statuses that hold a space: the same list bookings_no_overlap counts.
 const HOLDS_THE_SPACE = ["held", "confirmed", "checked_in"] as const;
@@ -32,11 +34,12 @@ export const createBookingInput = z
 	// Checked here so the customer gets a clear 400; the database would also
 	// refuse it, but with a less useful error.
 	.refine((booking) => booking.endsAt > booking.startsAt, {
-		message: "endsAt must be after startsAt",
+		message: message("endBeforeStart"),
 		path: ["endsAt"],
 	});
 
 export const bookingsRouter = {
+	draft: draftBooking,
 	// What's taken on one day, for the booking board. It never says who
 	// booked: only whether it's the caller's own booking.
 	day: protectedProcedure
@@ -124,12 +127,10 @@ export const bookingsRouter = {
 				where: { id: input.spaceId },
 			});
 			if (!space) {
-				throw new ORPCError("NOT_FOUND", { message: "No such space" });
+				throw refusal("NOT_FOUND", "noSuchSpace");
 			}
 			if (space.status === "out_of_service") {
-				throw new ORPCError("CONFLICT", {
-					message: "This space is out of service",
-				});
+				throw refusal("CONFLICT", "spaceOutOfService");
 			}
 
 			// A hall holds as many as its chosen layout allows.
@@ -139,16 +140,12 @@ export const bookingsRouter = {
 					where: { id: input.layoutId, spaceId: space.id },
 				});
 				if (!layout) {
-					throw new ORPCError("BAD_REQUEST", {
-						message: "That layout doesn't belong to this space",
-					});
+					throw refusal("BAD_REQUEST", "layoutNotThisSpace");
 				}
 				capacity = layout.capacity;
 			}
 			if (input.headcount !== undefined && input.headcount > capacity) {
-				throw new ORPCError("BAD_REQUEST", {
-					message: `This space holds at most ${capacity} people`,
-				});
+				throw refusal("BAD_REQUEST", "spaceHolds", { count: capacity });
 			}
 
 			try {
@@ -181,9 +178,7 @@ export const bookingsRouter = {
 				// bookings_no_overlap: someone holds this space for part of that
 				// time, even if their request landed a moment before this one.
 				if (pgError(error)?.code === "23P01") {
-					throw new ORPCError("CONFLICT", {
-						message: "This space is already booked for that time",
-					});
+					throw refusal("CONFLICT", "spaceTaken");
 				}
 				throw error;
 			}
@@ -226,14 +221,14 @@ export const bookingsRouter = {
 				where: { id: input.id, userId: session.user.id },
 			});
 			if (!booking) {
-				throw new ORPCError("NOT_FOUND", { message: "No such booking" });
+				throw refusal("NOT_FOUND", "noSuchBooking");
 			}
 			if (booking.status === "cancelled") return booking;
-			throw new ORPCError("CONFLICT", {
-				message:
-					booking.status === "confirmed" || booking.status === "checked_in"
-						? "This booking is paid, so only reception can change it"
-						: "This booking is already over",
-			});
+			throw refusal(
+				"CONFLICT",
+				booking.status === "confirmed" || booking.status === "checked_in"
+					? "bookingPaid"
+					: "bookingOver",
+			);
 		}),
 };

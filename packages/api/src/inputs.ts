@@ -2,11 +2,21 @@
 // what the server would. Only zod here: the browser imports this file.
 import z from "zod";
 
+import { message } from "./messages";
+
+// Digits as 0-9. An Arabic keyboard types Arabic-Indic digits (٠١٢…٩)
+// and a Persian one Eastern Arabic-Indic (۰۱۲…۹); both mean the same.
+export function latinDigits(text: string): string {
+	return text.replace(/[٠-٩۰-۹]/g, (digit) =>
+		String((digit.codePointAt(0) as number) & 0xf),
+	);
+}
+
 // A Libyan mobile number typed any of the usual ways, as +2189XXXXXXXX:
 // "091 234 5678", "0912345678", "912345678", "+218 91 234 5678",
-// "00218912345678". Anything else is undefined.
+// "00218912345678", "٠٩١ ٢٣٤ ٥٦٧٨". Anything else is undefined.
 export function libyanMobile(typed: string): string | undefined {
-	const digits = typed.replace(/[\s\-().]/g, "");
+	const digits = latinDigits(typed).replace(/[\s\-().]/g, "");
 	const match = /^(?:\+218|00218|0)?(9\d{8})$/.exec(digits);
 	return match ? `+218${match[1]}` : undefined;
 }
@@ -14,13 +24,13 @@ export function libyanMobile(typed: string): string | undefined {
 export const mobilePhone = z
 	.string()
 	.trim()
-	.min(1, "Write a phone number")
+	.min(1, message("phoneRequired"))
 	.transform((typed, ctx) => {
 		const phone = libyanMobile(typed);
 		if (!phone) {
 			ctx.addIssue({
 				code: "custom",
-				message: "A Libyan mobile number, like 091 234 5678",
+				message: message("phoneNotLibyan"),
 			});
 			return z.NEVER;
 		}
@@ -33,19 +43,16 @@ export const signupSlug = z
 	.string()
 	.trim()
 	.toLowerCase()
-	.min(3, { message: "At least 3 characters", abort: true })
-	.max(40, { message: "At most 40 characters", abort: true })
-	.regex(
-		/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-		"Letters, numbers and single dashes, like tanmia-open-day",
-	);
+	.min(3, { message: message("slugTooShort"), abort: true })
+	.max(40, { message: message("slugTooLong"), abort: true })
+	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, message("slugShape"));
 
 export const attendeeInput = z.object({
 	fullName: z
 		.string()
 		.trim()
-		.min(2, "Write the full name")
-		.max(100, "At most 100 characters"),
+		.min(2, message("fullNameRequired"))
+		.max(100, message("fullNameTooLong")),
 	phone: mobilePhone,
 });
 
@@ -53,7 +60,7 @@ export const attendeeInput = z.object({
 // are put in one form, so "091…" and "+21891…" are the same person.
 export const attendeeList = z
 	.array(attendeeInput)
-	.max(500, "At most 500 people")
+	.max(500, message("listTooLong"))
 	.superRefine(
 		(list, ctx) => {
 			const firstRow = new Map<string, number>();
@@ -71,7 +78,8 @@ export const attendeeList = z
 				}
 				ctx.addIssue({
 					code: "custom",
-					message: `Already on the list (person ${first + 1})`,
+					message: message("listRepeats"),
+					params: { person: first + 1 },
 					path: [row, "phone"],
 				});
 			});
@@ -79,3 +87,28 @@ export const attendeeList = z
 		// Every problem with a pasted list at once, not one round at a time.
 		{ when: (payload) => Array.isArray(payload.value) },
 	);
+
+// What a person adds to an application ("I'd like a desk by the window").
+// Blank is no note.
+export const applicationNote = z
+	.string()
+	.trim()
+	.max(500, message("noteTooLong"))
+	.transform((note) => note || undefined)
+	.optional();
+
+export const applyInput = z.object({
+	planId: z.uuid(),
+	note: applicationNote,
+});
+
+// A sentence to draft a booking from (POST /api/bookings/draft). Shared
+// with the web's "Type your booking" box.
+export const DRAFT_TEXT_MAX = 300;
+export const draftBookingInput = z.object({
+	text: z
+		.string()
+		.trim()
+		.min(1, message("draftEmpty"))
+		.max(DRAFT_TEXT_MAX, message("draftTooLong")),
+});

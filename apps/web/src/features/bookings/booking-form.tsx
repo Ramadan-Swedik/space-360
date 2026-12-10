@@ -1,13 +1,15 @@
 import { useSelector } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-
 import { showServerErrors, stableSchema, useAppForm } from "@/components/form";
 import { type Space, spaceQueries } from "@/features/spaces/queries";
+import { i18n } from "@/i18n";
 import { formatLibyaTime } from "@/lib/libya-time";
 
 import {
+	type BookingFormValues,
 	bookingFormSchema,
 	capacityOf,
 	emptyBooking,
@@ -18,7 +20,13 @@ import { useCreateBooking } from "./mutations";
 
 // The booking form's logic, with no markup. The server decides whether the
 // slot is free; its 409 shows in the form's error summary.
-export function useBookingForm(date: string) {
+export function useBookingForm(
+	date: string,
+	{
+		initial,
+		onBooked,
+	}: { initial?: BookingFormValues; onBooked?: () => void } = {},
+) {
 	const spaces = useQuery(spaceQueries.list());
 	const create = useCreateBooking();
 	const schema = useMemo(
@@ -32,7 +40,7 @@ export function useBookingForm(date: string) {
 	);
 
 	const form = useAppForm({
-		defaultValues: emptyBooking(),
+		defaultValues: initial ?? emptyBooking(),
 		validators: { onChange: schema },
 		onSubmit: async ({ value, formApi }) => {
 			const space = spaces.data?.find((s) => s.id === value.spaceId);
@@ -41,9 +49,13 @@ export function useBookingForm(date: string) {
 					toCreateBookingInput(value, date, space),
 				);
 				toast.success(
-					`${space?.code ?? "The space"} is held for you, ${formatLibyaTime(booking.startsAt)}–${formatLibyaTime(booking.endsAt)}`,
+					i18n.t("book.held", {
+						space: space?.code ?? "",
+						time: `${formatLibyaTime(booking.startsAt)}–${formatLibyaTime(booking.endsAt)}`,
+					}),
 				);
 				formApi.reset();
+				onBooked?.();
 			} catch (error) {
 				showServerErrors(formApi, error);
 			}
@@ -57,12 +69,25 @@ type BookingFormApi = ReturnType<typeof useBookingForm>["form"];
 
 // Books a slot on the board's day. The page remounts it when the day
 // changes (key={date}), so an answer about one day never shows on another.
-export function BookingForm({ date }: { date: string }) {
-	const { form, spaces } = useBookingForm(date);
+// initial starts it from a typed booking's draft.
+export function BookingForm({
+	date,
+	initial,
+	onBooked,
+}: {
+	date: string;
+	initial?: BookingFormValues;
+	onBooked?: () => void;
+}) {
+	const { form, spaces } = useBookingForm(date, { initial, onBooked });
+	const { t } = useTranslation();
 
 	return (
 		<form.AppForm>
-			<form.Form aria-label="Book a slot" className="grid gap-3 border p-3">
+			<form.Form
+				aria-label={t("book.formLabel")}
+				className="grid gap-3 border p-3"
+			>
 				<form.ErrorSummary />
 				<div className="flex flex-wrap items-start gap-3">
 					<form.AppField
@@ -72,22 +97,26 @@ export function BookingForm({ date }: { date: string }) {
 					>
 						{(field) => (
 							<field.SpaceField
-								label="Space"
+								label={t("book.space")}
 								spaces={spaces}
-								placeholder="Pick a space"
+								placeholder={t("book.pickSpace")}
 								className="w-56"
 							/>
 						)}
 					</form.AppField>
 					<form.AppField name="from">
-						{(field) => <field.TimeField label="From" className="w-28" />}
+						{(field) => (
+							<field.TimeField label={t("book.from")} className="w-28" />
+						)}
 					</form.AppField>
 					<form.AppField name="to">
-						{(field) => <field.TimeField label="To" className="w-28" />}
+						{(field) => (
+							<field.TimeField label={t("book.to")} className="w-28" />
+						)}
 					</form.AppField>
 					<SpaceDetails form={form} spaces={spaces} />
-					<form.SubmitButton busy="Booking…" className="mt-5">
-						Book
+					<form.SubmitButton busy={t("book.booking")} className="mt-5">
+						{t("book.submit")}
 					</form.SubmitButton>
 				</div>
 			</form.Form>
@@ -106,6 +135,7 @@ function SpaceDetails({
 }) {
 	const spaceId = useSelector(form.store, (state) => state.values.spaceId);
 	const layoutId = useSelector(form.store, (state) => state.values.layoutId);
+	const { t } = useTranslation();
 	const space = spaces?.find((s) => s.id === spaceId);
 	if (!space) return null;
 	const capacity = capacityOf(space, layoutId);
@@ -115,9 +145,9 @@ function SpaceDetails({
 				<form.AppField name="headcount">
 					{(field) => (
 						<field.HeadcountField
-							label="People"
+							label={t("book.people")}
 							max={capacity}
-							hint={`Optional, up to ${capacity}`}
+							hint={t("book.upTo", { max: capacity })}
 						/>
 					)}
 				</form.AppField>
@@ -126,9 +156,9 @@ function SpaceDetails({
 				<form.AppField name="layoutId">
 					{(field) => (
 						<field.LayoutField
-							label="Layout"
+							label={t("book.layout")}
 							layouts={space.layouts}
-							placeholder="Any"
+							placeholder={t("book.anyLayout")}
 							className="w-40"
 						/>
 					)}

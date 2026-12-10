@@ -1,9 +1,13 @@
 import type { InferRouterInputs } from "@orpc/server";
 import { attendeeList, signupSlug } from "@space-360/api/inputs";
+import { message } from "@space-360/api/messages";
 import type { AppRouter } from "@space-360/api/routers/index";
 import z from "zod";
 
 import { libyaDateTime } from "@/lib/libya-time";
+
+// Messages are i18n keys, the API's ("hallSeats") or the app's
+// ("events.pickHall"), worded where the error is shown.
 
 // What the organizer fills in. Everything is kept as typed (the headcount
 // too), so the schema can say what's wrong with it; toCreateEventInput
@@ -41,21 +45,21 @@ export function eventFormSchema(layoutOf: (id: string) => Layout | undefined) {
 			// hall is picked.
 			hall: z
 				.object({
-					spaceId: z.string().min(1, "Pick a hall"),
+					spaceId: z.string().min(1, "events.pickHall"),
 					layoutId: z.string(),
 				})
 				.refine((hall) => hall.spaceId === "" || hall.layoutId !== "", {
-					message: "Pick a layout",
+					message: "events.pickLayout",
 					path: ["layoutId"],
 				}),
 			when: z
 				.object({
-					date: z.iso.date("Pick a day"),
+					date: z.iso.date("events.pickDay"),
 					from: z.string(),
 					to: z.string(),
 				})
 				.refine((when) => when.to > when.from, {
-					message: "It has to end after it starts",
+					message: message("endBeforeStart"),
 					path: ["to"],
 					when: ({ value }) => isObject(value),
 				}),
@@ -64,9 +68,9 @@ export function eventFormSchema(layoutOf: (id: string) => Layout | undefined) {
 			headcount: z
 				.string()
 				.trim()
-				.min(1, { message: "How many people are coming?", abort: true })
-				.regex(/^\d+$/, { message: "A whole number of people", abort: true })
-				.refine((count) => Number(count) >= 1, "At least 1 person"),
+				.min(1, { message: "events.howMany", abort: true })
+				.regex(/^\d+$/, { message: "events.wholeNumber", abort: true })
+				.refine((count) => Number(count) >= 1, "events.atLeastOne"),
 			signup: z
 				.object({ open: z.boolean(), slug: z.string() })
 				.superRefine((signup, ctx) => {
@@ -92,7 +96,8 @@ export function eventFormSchema(layoutOf: (id: string) => Layout | undefined) {
 				if (layout && count !== undefined && count > layout.capacity) {
 					ctx.addIssue({
 						code: "custom",
-						message: `Set as ${layout.name}, the hall seats ${layout.capacity}`,
+						message: message("hallSeats"),
+						params: { layout: layout.name, count: layout.capacity },
 						path: ["headcount"],
 					});
 				}
@@ -102,7 +107,8 @@ export function eventFormSchema(layoutOf: (id: string) => Layout | undefined) {
 				if (count !== undefined && listed > count) {
 					ctx.addIssue({
 						code: "custom",
-						message: `More people on the list (${listed}) than the headcount (${count})`,
+						message: "events.listOverHeadcount",
+						params: { listed, headcount: count },
 						path: ["attendees"],
 					});
 				}
