@@ -1,5 +1,8 @@
 # Lefthook configuration
 # https://github.com/evilmartians/lefthook
+#
+# The same checks as CI, before every commit. A failed check stops the
+# commit; `--no-verify` skips them, and CI still runs them on the PR.
 
 pre-commit:
   parallel: true
@@ -8,3 +11,9 @@ pre-commit:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}"
       run: bun biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
+
+    # Turbo caches each package's result, so only changed packages are checked
+    # again (about a second warm, a minute cold).
+    - name: typecheck
+      glob: "*.{ts,tsx,mts,cts}"
+      run: bun run check-types
