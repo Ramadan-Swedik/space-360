@@ -11,7 +11,7 @@ On `/book`, a subscriber can type a sentence ("Roof meeting room for 8 next Tues
 
 ## Why the AI never books on its own
 
-- **It gets things wrong.** A sentence is unclear ("Thursday afternoon"), a model guesses, and a guess looks like an answer. The ten test sentences in `packages/ai/src/eval/` count these guesses, apart from plain wrong values and missed ones.
+- **It gets things wrong.** A sentence is unclear ("Thursday afternoon"), a model guesses, and a guess looks like an answer. The ten test sentences in `packages/ai/src/eval/` count these guesses, apart from plain wrong values and missed ones. The first prompt made 4 errors; the fourth made none in two runs, but one run of the same prompt can differ from the next (`docs/ai-eval.md`).
 - **A booking holds a space for other people.** A wrong booking blocks a room someone else needed and can cost the subscriber money. That decision belongs to the person, not to a model.
 - **The person sees what was read.** The form shows the draft as normal fields, empty where the sentence said nothing, so nothing looks chosen that wasn't. The box says "Read by AI, which can get it wrong" and "Nothing is booked yet".
 - **The server doesn't trust the draft either.** The draft is a starting value for a form, nothing more. The booking goes through the same API, the same rules and the same database constraints as any other booking.
