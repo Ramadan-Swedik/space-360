@@ -15,7 +15,10 @@ bun run dev:server          # or dev:web
 bun run check-types
 bun biome check .           # lint + format check; `bun run check` writes the fixes
 bun run test                # db, then api, then web tests
+bun run ai:eval             # the ten booking sentences through the model; needs CLAUDE_CODE_OAUTH_TOKEN
 ```
+
+`ai:eval` takes `--model <id>`, `--only R01,R02` and `--save <name>` (writes `packages/ai/src/eval/results/<name>.json`). Each run calls the model ten times on the token's subscription, so run it on purpose, not in a loop.
 
 One test file or one test: run `bun test` inside the package.
 
@@ -47,6 +50,7 @@ apps/web        React + TanStack Router + TanStack Query, Vite, PWA
 packages/api    oRPC procedures and routers (no HTTP code)
 packages/auth   createAuth(): Better Auth with the Drizzle adapter
 packages/db     Drizzle schema, relations, migrations, seed, test helpers
+packages/ai     draftFromText(): a typed sentence to a booking draft (Claude Agent SDK), and its eval
 packages/ui     shared shadcn/ui components
 packages/config shared tsconfig
 ```
@@ -60,6 +64,12 @@ packages/config shared tsconfig
 3. `/api` serves REST through `OpenAPIHandler`. A procedure gets a REST route only when it declares `.route({ method, path })`, for example `POST /api/bookings` and `GET /api/health`. Docs are at `/api/docs` and the spec at `/api/spec.json`.
 
 The context is `{ session, db }`. In `packages/api/src/index.ts`: `protectedProcedure` refuses 401 when there's no session user (an expired session or a forged cookie arrives as none); `staffProcedure` also refuses 403 to anyone not reception or admin, and 401 to a staff login older than 8 hours (`STAFF_LOGIN_HOURS` in `packages/auth/src/roles.ts`; Better Auth's `/api/auth/admin/*` endpoints refuse such a login too, and no role may impersonate). Roles are in `packages/auth/src/roles.ts` (Better Auth's admin plugin); staff are made with `bun run staff:set`, never by signing up. API tests fake a session with `sessionOf(id, { role })`; `test/staff.test.ts` and `test/auth.test.ts` use real Better Auth logins (`realAuth(db)` in `test/auth-helpers.ts`). Errors leave as `ORPCError` codes: `CONFLICT` becomes 409, `NOT_FOUND` 404, `BAD_REQUEST` 400, `UNAUTHORIZED` 401, `FORBIDDEN` 403, `SERVICE_UNAVAILABLE` 503. A change to one row (`PATCH /api/applications/{id}`) is one conditional `UPDATE ... WHERE status IN (...)`, so two people acting at once get one 200 and one 409.
+
+### Book by typing (packages/ai)
+
+`POST /api/bookings/draft` (`routers/booking-draft.ts`) turns a sentence into a draft for the booking form; it never books. The model is reached only through the context's `draftBooking`, which `apps/server/src/services.ts` sets only when `CLAUDE_CODE_OAUTH_TOKEN` is in `.env`; without it the route answers 503 `draftingOff`. `draftFromText()` runs the model with no tools, no settings, a temporary home and an exact env (none of the server's secrets), stops it after 60 s, validates the answer with the Zod schema in `draft-schema.ts` and scrubs the token from errors. Tests pass a fake `run` (ai) or a fake `draftBooking` (`callApi`), so no test calls a model. On the web, `formFromDraft()` fills only what the sentence said and lists the rest. The server bundle keeps `@anthropic-ai/claude-agent-sdk` external (it's a direct server dependency): the SDK finds its CLI next to its own file, so bundled into `dist/` (or `bun run compile`) it can't start one, and every draft fails. Why it's built this way: `docs/ai-decision.md`.
+
+A change to the prompt or the schema is measured: run `ai:eval` before and after and put both counts in the commit message and `docs/ai-eval.md`.
 
 ### The database enforces the rules
 

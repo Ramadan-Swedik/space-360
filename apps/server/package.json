@@ -10,13 +10,16 @@
 		"start": "bun run dist/index.mjs",
 		"env:generate": "varlock codegen",
 		"staff:set": "varlock run -- bun src/scripts/set-staff.ts",
+		"ai:eval": "varlock run -- bun ../../packages/ai/src/eval/run.ts",
 		"test": "bun test src/scripts",
 		"auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
 	},
 	"dependencies": {
+		"@anthropic-ai/claude-agent-sdk": "^0.3.337",
 		"@orpc/openapi": "catalog:",
 		"@orpc/server": "catalog:",
 		"@orpc/zod": "catalog:",
+		"@space-360/ai": "workspace:*",
 		"@space-360/api": "workspace:*",
 		"@space-360/auth": "workspace:*",
 		"@space-360/db": "workspace:*",

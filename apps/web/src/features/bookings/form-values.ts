@@ -44,14 +44,16 @@ export function bookingFormSchema(spaceOf: (id: string) => Space | undefined) {
 	return z
 		.object({
 			spaceId: z.string().min(1, "book.pickSpace"),
-			from: z.string(),
-			to: z.string(),
+			// Empty until chosen: a typed booking leaves out the times the
+			// sentence didn't give.
+			from: z.string().min(1, "book.pickStart"),
+			to: z.string().min(1, "book.pickEnd"),
 			headcount: z.string(),
 			layoutId: z.string(),
 		})
 		.superRefine(
 			(booking, ctx) => {
-				if (booking.to <= booking.from) {
+				if (booking.from && booking.to && booking.to <= booking.from) {
 					ctx.addIssue({
 						code: "custom",
 						message: message("endBeforeStart"),
