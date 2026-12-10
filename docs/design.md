@@ -24,6 +24,7 @@ These are features the brief doesn't ask for, and where each one lives.
 | Organizations with a custom cap and attendee list approved by the admin | `organizations`, `organization_members`, `booking_attendees` (status invited, approved or rejected); page `/org` |
 | Events on the 1st floor and the roof: staff tick names; open events take public sign-ups | `booking_attendees.checked_in_at`. An open event has `bookings.signup_slug` and a public page `/e/:slug` with the fields of Tanmia's own form; one sign-up per phone number (`UNIQUE (booking_id, phone)`), up to `headcount`. The `purge-event-signups` job blanks names and phones 90 days after the event and keeps the count |
 | Self-signup, but no booking until reception activates a plan | Better Auth email + password with **no verification email**. Reception meets the person at contract signing and activates the plan (`subscriptions.activated_by`); that is the identity check |
+| Apply for a plan online; staff accept, waitlist or reject before the contract | `applications` (one open per person: pending or waitlisted); page `/reception/applications`. Accepting sells nothing: the subscription starts at the desk |
 | National ID number seen only by management and the legal office | **Not stored.** The number stays on the paper contract in the legal office. The system keeps only who checked the ID card and when (`subscriptions.id_checked_by`, `id_checked_at`) |
 | Getting in without sharing: the phone scans the gate | The gate screen shows a code per lane that changes every 5 s. The subscriber's approved phone scans it and signs with a **passkey** (Better Auth `passkey` + `devices`: one approved phone per person, a new phone needs reception) |
 | Daily customers without the app | Reception prints a paper QR (`paper_passes`), good for in and out all day until 22:00; the gate screen's camera reads it |
@@ -217,6 +218,8 @@ erDiagram
     user ||--o{ session : "logs in"
     user ||--o{ account : "password lives in"
     user ||--o{ passkey : "phone keys"
+    user ||--o{ applications : "applies"
+    plans ||--o{ applications : "asked for"
     user ||--o{ subscriptions : "signs"
     plans ||--o{ subscriptions : "defines"
     spaces |o--o{ subscriptions : "assigned seat"
@@ -293,6 +296,16 @@ erDiagram
         int internet_mbps "8, 16, 24, 12"
         boolean locker_included
         boolean active
+    }
+    applications {
+        uuid id PK
+        text user_id FK
+        uuid plan_id FK
+        text note "up to 500 characters"
+        text status "pending, accepted, rejected, waitlisted"
+        text decided_by FK "staff; set with decided_at, only once decided"
+        timestamptz decided_at
+        timestamptz created_at
     }
     subscriptions {
         uuid id PK
@@ -530,6 +543,7 @@ erDiagram
 |---|---|---|
 | `user`, `session`, `account`, `passkey` | Better Auth (signup); admin sets roles | Email unique; no verification email; no booking until reception activates a plan |
 | `plans` | Admin | Seeded from the contract annex; every price (plan, print) is editable and never in code; `free_print_pages` null = unlimited |
+| `applications` | The person (apply), reception or admin (decide) | One open application per person (partial unique index on pending and waitlisted); who decided and when are set together, only once decided |
 | `subscriptions` | Reception (activate, ID check), jobs (expire) | One active subscription per user (partial unique index); `duration_days` copied at sale and `ends_on = starts_on + duration_days`; a fixed seat only on monthly plans; the ID number is never stored |
 | `usage_ledger`, `printer_readings` | API on room booking or cancel; reception for printing; admin for the monthly counter | Remaining = plan allowance − sum for this subscription, unless unlimited; the monthly report puts the ledger's pages next to the counter's difference |
 | `payments` | Reception (cash), admin (accepting a transfer, reversals) | Exactly one of subscription or booking; `receipt_no` unique; never updated or deleted, because the app's database role has INSERT and SELECT only; a mistake is fixed by a reversal row pointing at it; no refunds (the meeting) |

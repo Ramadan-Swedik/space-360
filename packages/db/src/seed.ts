@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 
 import { relations } from "./relations";
-import { floors, spaceLayouts, spaces } from "./schema";
+import { floors, plans, spaceLayouts, spaces } from "./schema";
 
 // Only what the building plans and the meeting notes settle. Left out until
 // the client confirms them: the 7 private offices (sizes known, places not),
@@ -50,6 +50,54 @@ const SPACES = [
 
 const LAYOUTS = [{ spaceCode: "H-01", name: "theatre", capacity: 64 }];
 
+// The contract annex: three monthly plans and Daily. They differ in
+// internet, free printing, free meeting hours, devices and a locker. The
+// admin edits every number later; seeding again keeps those edits.
+const month = { billingUnit: "month" as const, durationDays: 30 };
+const PLANS = [
+	{
+		name: "Pro",
+		...month,
+		priceLyd: "500.00",
+		freeMeetingMinutes: 0,
+		freePrintPages: 15,
+		deviceLimit: 2,
+		internetMbps: 8,
+		lockerIncluded: false,
+	},
+	{
+		name: "Advanced",
+		...month,
+		priceLyd: "750.00",
+		freeMeetingMinutes: 300,
+		freePrintPages: 45,
+		deviceLimit: 3,
+		internetMbps: 16,
+		lockerIncluded: true,
+	},
+	{
+		name: "Ultimate",
+		...month,
+		priceLyd: "900.00",
+		freeMeetingMinutes: 1200,
+		freePrintPages: 80,
+		deviceLimit: null,
+		internetMbps: 24,
+		lockerIncluded: true,
+	},
+	{
+		name: "Daily",
+		billingUnit: "day" as const,
+		durationDays: 1,
+		priceLyd: "50.00",
+		freeMeetingMinutes: 0,
+		freePrintPages: 0,
+		deviceLimit: 2,
+		internetMbps: 12,
+		lockerIncluded: false,
+	},
+].map((plan) => ({ ...plan, printPagePriceLyd: "0.50" }));
+
 const connect = (url: string) => drizzle(url, { relations });
 type Db = ReturnType<typeof connect>;
 
@@ -91,6 +139,11 @@ export async function seed(db: Db) {
 			.onConflictDoNothing({
 				target: [spaceLayouts.spaceId, spaceLayouts.name],
 			});
+
+		await tx
+			.insert(plans)
+			.values(PLANS)
+			.onConflictDoNothing({ target: plans.name });
 	});
 }
 
@@ -101,5 +154,5 @@ if (import.meta.main) {
 	const db = connect(url);
 	await seed(db);
 	await db.$client.end();
-	console.log("Seeded floors, spaces and layouts.");
+	console.log("Seeded floors, spaces, layouts and plans.");
 }
