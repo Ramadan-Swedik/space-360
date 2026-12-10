@@ -129,6 +129,8 @@ Languages (i18next, `src/i18n/`):
 - Digits are 0-9 in both languages (ar-LY). Typed Arabic-Indic digits are read as 0-9 (`latinDigits()` from `@space-360/api/inputs`). Dates and times go through `lib/libya-time.ts`, which formats in the current language.
 - Tests read English: `src/test/dom.ts` sets it before each test. An Arabic test calls `setLanguage("ar")`.
 
+The pages, who uses each one, how each looks today and the planned ones are in `docs/pages.md`. Read it before UI work, and update it when a page changes.
+
 Shared shadcn components go in `packages/ui`: `npx shadcn@latest add <name> -c packages/ui`. The shadcn agent skill is in `.claude/skills/shadcn`.
 
 ## Conventions
