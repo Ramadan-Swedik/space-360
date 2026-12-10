@@ -138,3 +138,55 @@ test("a person an admin bans is signed out at once", async () => {
 	expect(banned.status).toBe(200);
 	expect((await openDesk(cookie)).status).toBe(401);
 });
+
+// Better Auth's own admin endpoints (/api/auth/admin/*) answer to the same
+// age limit, and no one can impersonate: either would open the staff
+// routes from a login left signed in for days.
+async function signedInAdmin() {
+	const adminCookie = await signUp("admin@example.test");
+	await makeStaff("admin", "admin@example.test");
+	await signUp();
+	const huda = await db.execute<{ id: string }>(
+		sql`SELECT id FROM "user" WHERE email = 'huda@example.test'`,
+	);
+	return { adminCookie, hudaId: huda.rows[0]?.id };
+}
+
+test(`an admin login older than ${STAFF_LOGIN_HOURS} hours can't set roles`, async () => {
+	const { adminCookie, hudaId } = await signedInAdmin();
+	const setRole = () =>
+		auth.post(
+			"/admin/set-role",
+			{ userId: hudaId, role: "reception" },
+			{ cookie: adminCookie },
+		);
+	const nineHoursAgo = new Date(Date.now() - 9 * 60 * 60_000);
+	await db.execute(
+		sql`UPDATE session SET created_at = ${nineHoursAgo}
+			WHERE user_id = (SELECT id FROM "user" WHERE email = 'admin@example.test')`,
+	);
+	expect((await setRole()).status).toBe(401);
+	const role = await db.execute<{ role: string }>(
+		sql`SELECT role FROM "user" WHERE id = ${hudaId}`,
+	);
+	expect(role.rows[0]?.role).toBe("subscriber");
+
+	// A fresh login works.
+	await db.execute(sql`UPDATE session SET created_at = now()`);
+	expect((await setRole()).status).toBe(200);
+});
+
+test("no one can impersonate, not even an admin", async () => {
+	const { adminCookie, hudaId } = await signedInAdmin();
+	await makeStaff("reception");
+	const response = await auth.post(
+		"/admin/impersonate-user",
+		{ userId: hudaId },
+		{ cookie: adminCookie },
+	);
+	expect(response.status).toBe(403);
+	const sessions = await db.execute<{ n: number }>(
+		sql`SELECT count(*)::int AS n FROM session WHERE impersonated_by IS NOT NULL`,
+	);
+	expect(sessions.rows[0]?.n).toBe(0);
+});

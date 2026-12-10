@@ -9,13 +9,16 @@ import {
 	DropdownMenuTrigger,
 } from "@space-360/ui/components/dropdown-menu";
 import { Skeleton } from "@space-360/ui/components/skeleton";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { authClient } from "@/lib/auth-client";
+import { signOutAndForget } from "@/lib/sign-out";
 
 export default function UserMenu() {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const { t } = useTranslation();
 	const { data: session, isPending } = authClient.useSession();
 
@@ -43,17 +46,13 @@ export default function UserMenu() {
 					<DropdownMenuItem dir="ltr">{session.user.email}</DropdownMenuItem>
 					<DropdownMenuItem
 						variant="destructive"
-						onClick={() => {
-							authClient.signOut({
-								fetchOptions: {
-									onSuccess: () => {
-										navigate({
-											to: "/",
-										});
-									},
-								},
-							});
-						}}
+						onClick={() =>
+							signOutAndForget({
+								signOut: authClient.signOut,
+								queryClient,
+								leave: () => navigate({ to: "/" }),
+							})
+						}
 					>
 						{t("account.signOut")}
 					</DropdownMenuItem>
