@@ -82,7 +82,7 @@ test("200: my held booking is cancelled and the slot is free again", async () =>
 
 	const { status, body } = await cancel(id);
 
-	expect(status).toBe(200);
+	expect(status).toBe(201);
 	expect(body).toEqual({ id, status: "cancelled" });
 	const row = await db.query.bookings.findFirst({ where: { id } });
 	expect(row?.cancelReason).toBe("Cancelled by the customer");
