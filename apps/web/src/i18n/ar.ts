@@ -86,6 +86,8 @@ export const ar: Messages = {
 		formLabel: "احجز موعدًا",
 		space: "المساحة",
 		pickSpace: "اختر مساحة",
+		pickStart: "اختر وقت البداية",
+		pickEnd: "اختر وقت النهاية",
 		from: "من",
 		to: "إلى",
 		people: "عدد الأشخاص",

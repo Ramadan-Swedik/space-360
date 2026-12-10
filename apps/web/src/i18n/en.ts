@@ -76,6 +76,8 @@ export const en = {
 		formLabel: "Book a slot",
 		space: "Space",
 		pickSpace: "Pick a space",
+		pickStart: "Pick a start time",
+		pickEnd: "Pick an end time",
 		from: "From",
 		to: "To",
 		people: "People",
