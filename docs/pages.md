@@ -12,7 +12,7 @@ What the web app shows today, per role, and the pages `docs/design.md` plans but
 
 The role travels with the session. The web only hides links (`isStaff()` in `features/reception/staff.ts`); the API checks the role on every staff call (`staffProcedure`: 403 for a subscriber, 401 for a staff login older than 8 hours).
 
-Local test accounts (local database only, made by hand): `member@360space.local`, `reception@360space.local` and `admin@360space.local`. Ask the owner for the passwords; they are not in the repo.
+Smoke-test accounts, one per role: `bun run seed:smoke` makes `member@360space.local`, `reception@360space.local` and `admin@360space.local` (passwords `smoke-member`, `smoke-reception`, `smoke-admin`). Local databases only: the script refuses production and any database on another machine. Real staff names and emails are entered later by the venue with `staff:set`.
 
 ## The frame every page shares
 
