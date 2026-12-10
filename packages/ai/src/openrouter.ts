@@ -17,6 +17,11 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // company than Anthropic, and listed by OpenRouter with structured outputs.
 export const OPENROUTER_MODEL = "openai/gpt-6.2-sol";
 
+// A draft is a few hundred tokens. Without a cap OpenRouter reserves the
+// model's whole output (65,536 tokens) against the credit, so a small balance
+// refuses every call with 402. The room above a draft is for reasoning.
+export const OPENROUTER_MAX_TOKENS = 2000;
+
 export type OpenRouterOptions = {
 	// OPENROUTER_API_KEY, read on the server. Never logged, never in an error.
 	apiKey: string | undefined;
@@ -80,6 +85,7 @@ export async function draftViaOpenRouter(
 				// Only providers that keep to the schema, and the cost in the answer.
 				provider: { require_parameters: true },
 				usage: { include: true },
+				max_tokens: OPENROUTER_MAX_TOKENS,
 			}),
 		});
 		const body = (await response.json()) as Completion;
