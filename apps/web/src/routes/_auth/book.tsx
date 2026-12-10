@@ -4,11 +4,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import z from "zod";
-
-import { BookingForm } from "@/features/bookings/booking-form";
 import { MyBookings } from "@/features/bookings/my-bookings";
 import { bookingQueries } from "@/features/bookings/queries";
 import { SpaceBoard } from "@/features/bookings/space-board";
+import { BookByTyping } from "@/features/bookings/type-booking";
 import { spaceQueries } from "@/features/spaces/queries";
 import { addDays, formatDay, libyaDate } from "@/lib/libya-time";
 
@@ -86,7 +85,7 @@ function BookPage() {
 				<h2 id="book-title" className="mb-2 font-medium">
 					{t("book.bookHeading")}
 				</h2>
-				<BookingForm key={date} date={date} />
+				<BookByTyping date={date} onDay={goTo} />
 			</section>
 
 			<section aria-labelledby="board-title">

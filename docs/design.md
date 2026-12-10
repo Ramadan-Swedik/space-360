@@ -627,5 +627,6 @@ What doesn't work offline: new bookings, receipt uploads and payments. The recep
 | Turnstile and relay on the venue Wi-Fi | Their own Wi-Fi, relay password on, cloud off | Anyone on the same Wi-Fi could have opened the turnstile |
 | Hosting not decided against Cloudflare | Libyan Spider VPS | LYD billing, data in Libya, long-running jobs and live feeds |
 | The starter's login cookie, SameSite=None, no limit on tries | SameSite=Lax, 30-day login, staff asked again after 8 h, 10 sign-in tries a minute | Another site could post to us with the cookie, and a desk laptop left signed in stayed open for a month |
+| Bookings typed only into the form | A sentence can fill the booking form; the person checks it and presses Book. Off unless the server has a Claude token | Faster to book, and the AI never books on its own: see `docs/ai-decision.md` |
 
 **Still open:** where the 22 m² and two 19 m² offices go (the 2nd floor has room for the four 30 m² ones), and the fields of Tanmia's event form.

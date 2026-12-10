@@ -59,6 +59,16 @@ test("a space and an end after the start", () => {
 	expect(problems(booking({ spaceId: "seat" }))).toEqual([]);
 });
 
+test("a time left empty is asked for, not compared", () => {
+	expect(problems(booking({ spaceId: "seat", from: "", to: "" }))).toEqual([
+		"from: Pick a start time",
+		"to: Pick an end time",
+	]);
+	expect(problems(booking({ spaceId: "seat", from: "14:00", to: "" }))).toEqual(
+		["to: Pick an end time"],
+	);
+});
+
 test("how many people: optional, a whole number, up to what the space or layout holds", () => {
 	expect(problems(booking({ spaceId: "room", headcount: "" }))).toEqual([]);
 	expect(problems(booking({ spaceId: "room", headcount: "8" }))).toEqual([]);

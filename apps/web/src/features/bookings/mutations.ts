@@ -143,3 +143,8 @@ export function cancelBookingOptions(queryClient: QueryClient) {
 export function useCancelBooking() {
 	return useMutation(cancelBookingOptions(useQueryClient()));
 }
+
+// Reads a typed sentence into a draft for the booking form. It books
+// nothing and changes no data, so nothing is refreshed.
+export const useDraftBooking = () =>
+	useMutation(orpc.bookings.draft.mutationOptions());

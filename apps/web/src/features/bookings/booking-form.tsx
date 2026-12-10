@@ -9,6 +9,7 @@ import { i18n } from "@/i18n";
 import { formatLibyaTime } from "@/lib/libya-time";
 
 import {
+	type BookingFormValues,
 	bookingFormSchema,
 	capacityOf,
 	emptyBooking,
@@ -19,7 +20,13 @@ import { useCreateBooking } from "./mutations";
 
 // The booking form's logic, with no markup. The server decides whether the
 // slot is free; its 409 shows in the form's error summary.
-export function useBookingForm(date: string) {
+export function useBookingForm(
+	date: string,
+	{
+		initial,
+		onBooked,
+	}: { initial?: BookingFormValues; onBooked?: () => void } = {},
+) {
 	const spaces = useQuery(spaceQueries.list());
 	const create = useCreateBooking();
 	const schema = useMemo(
@@ -33,7 +40,7 @@ export function useBookingForm(date: string) {
 	);
 
 	const form = useAppForm({
-		defaultValues: emptyBooking(),
+		defaultValues: initial ?? emptyBooking(),
 		validators: { onChange: schema },
 		onSubmit: async ({ value, formApi }) => {
 			const space = spaces.data?.find((s) => s.id === value.spaceId);
@@ -48,6 +55,7 @@ export function useBookingForm(date: string) {
 					}),
 				);
 				formApi.reset();
+				onBooked?.();
 			} catch (error) {
 				showServerErrors(formApi, error);
 			}
@@ -61,8 +69,17 @@ type BookingFormApi = ReturnType<typeof useBookingForm>["form"];
 
 // Books a slot on the board's day. The page remounts it when the day
 // changes (key={date}), so an answer about one day never shows on another.
-export function BookingForm({ date }: { date: string }) {
-	const { form, spaces } = useBookingForm(date);
+// initial starts it from a typed booking's draft.
+export function BookingForm({
+	date,
+	initial,
+	onBooked,
+}: {
+	date: string;
+	initial?: BookingFormValues;
+	onBooked?: () => void;
+}) {
+	const { form, spaces } = useBookingForm(date, { initial, onBooked });
 	const { t } = useTranslation();
 
 	return (

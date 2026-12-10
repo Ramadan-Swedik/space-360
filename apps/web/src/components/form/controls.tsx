@@ -318,6 +318,12 @@ export function TimeField({ label, hint, className }: ShellProps) {
 				value={control.value}
 				onChange={(event) => control.change(event.target.value)}
 			>
+				{/* Empty until a time is chosen; it can't be picked back. */}
+				{control.value === "" && (
+					<NativeSelectOption value="" disabled>
+						--:--
+					</NativeSelectOption>
+				)}
 				{QUARTER_HOURS.map((time) => (
 					<NativeSelectOption key={time} value={time}>
 						{time}

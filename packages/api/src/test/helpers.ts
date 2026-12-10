@@ -2,6 +2,7 @@ import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import type { Role, Session } from "@space-360/auth";
 import type { TestDb } from "@space-360/db/test/helpers";
 
+import type { DraftBooking } from "../context";
 import { appRouter } from "../routers/index";
 
 // The same REST handler the server mounts at /api, so tests see the real
@@ -28,7 +29,15 @@ export async function callApi(
 	db: TestDb,
 	method: "GET" | "POST" | "PATCH",
 	path: string,
-	{ body, session = null }: { body?: unknown; session?: Session | null } = {},
+	{
+		body,
+		session = null,
+		draftBooking,
+	}: {
+		body?: unknown;
+		session?: Session | null;
+		draftBooking?: DraftBooking;
+	} = {},
 ) {
 	const result = await handler.handle(
 		new Request(`http://localhost${path}`, {
@@ -36,7 +45,7 @@ export async function callApi(
 			headers: body === undefined ? {} : { "content-type": "application/json" },
 			body: body === undefined ? undefined : JSON.stringify(body),
 		}),
-		{ prefix: "/api", context: { db, session } },
+		{ prefix: "/api", context: { db, session, draftBooking } },
 	);
 	if (!result.matched) throw new Error(`${method} ${path} didn't match`);
 	return {

@@ -101,3 +101,14 @@ export const applyInput = z.object({
 	planId: z.uuid(),
 	note: applicationNote,
 });
+
+// A sentence to draft a booking from (POST /api/bookings/draft). Shared
+// with the web's "Type your booking" box.
+export const DRAFT_TEXT_MAX = 300;
+export const draftBookingInput = z.object({
+	text: z
+		.string()
+		.trim()
+		.min(1, message("draftEmpty"))
+		.max(DRAFT_TEXT_MAX, message("draftTooLong")),
+});
