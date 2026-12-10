@@ -4,14 +4,20 @@
 //
 //   bun run ai:eval                      # from the repo root
 //   bun run ai:eval -- --model claude-haiku-5-5 --save haiku-v1
+//   bun run ai:eval -- --via openrouter --save openrouter-v1
+//
+// --via openrouter sends the same prompt and schema through OpenRouter with
+// OPENROUTER_API_KEY (billed to that key), to compare quality, speed and
+// cost; --model then takes an OpenRouter id (default openai/gpt-6.2-sol).
 //
 // --save writes the run to src/eval/results/<name>.json, so a change to the
 // prompt can be compared with the run before it.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-
 import { DraftError, draftFromText } from "../draft";
+import type { DraftSpace } from "../draft-schema";
+import { draftViaOpenRouter } from "../openrouter";
 import cases from "./booking-requests-10.json";
 import { type FieldError, scoreDraft } from "./score";
 
@@ -20,10 +26,27 @@ const { values } = parseArgs({
 		model: { type: "string" },
 		save: { type: "string" },
 		only: { type: "string" },
+		via: { type: "string", default: "claude" },
 	},
 });
+if (values.via !== "claude" && values.via !== "openrouter") {
+	console.error("--via takes claude or openrouter");
+	process.exit(1);
+}
 
-const token = process.env.CLAUDE_CODE_OAUTH_TOKEN;
+type Context = { today: string; spaces: DraftSpace[]; model?: string };
+const draft =
+	values.via === "openrouter"
+		? (text: string, context: Context) =>
+				draftViaOpenRouter(text, {
+					...context,
+					apiKey: process.env.OPENROUTER_API_KEY,
+				})
+		: (text: string, context: Context) =>
+				draftFromText(text, {
+					...context,
+					token: process.env.CLAUDE_CODE_OAUTH_TOKEN,
+				});
 const EMPTY = { space: null, date: null, start: null, end: null, people: null };
 const requests = cases.requests.filter(
 	(request) => !values.only || values.only.split(",").includes(request.id),
@@ -45,14 +68,19 @@ const rows: Row[] = [];
 
 for (const request of requests) {
 	try {
-		const { draft, usage } = await draftFromText(request.text, {
-			token,
+		const { draft: answer, usage } = await draft(request.text, {
 			today: cases.today,
 			spaces: cases.spaces,
 			model: values.model,
 		});
-		const errors = scoreDraft(request.right, draft);
-		rows.push({ id: request.id, text: request.text, errors, draft, ...usage });
+		const errors = scoreDraft(request.right, answer);
+		rows.push({
+			id: request.id,
+			text: request.text,
+			errors,
+			draft: answer,
+			...usage,
+		});
 		const said = errors.length
 			? errors
 					.map(
@@ -88,6 +116,7 @@ const sum = (key: "ms" | "inputTokens" | "outputTokens" | "costUsd") =>
 	rows.reduce((total, row) => total + (row[key] ?? 0), 0);
 const summary = {
 	at: new Date().toISOString(),
+	via: values.via,
 	model: [...new Set(rows.map((row) => row.model).filter(Boolean))].join(", "),
 	cases: rows.length,
 	errors: errors.length,

@@ -11,3 +11,8 @@ export {
 	bookingDraftSchema,
 	type DraftSpace,
 } from "./draft-schema";
+export {
+	draftViaOpenRouter,
+	OPENROUTER_MODEL,
+	type OpenRouterOptions,
+} from "./openrouter";
