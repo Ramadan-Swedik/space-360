@@ -13,9 +13,11 @@ apps/web/src/routeTree.gen.ts
 local.db
 local.db-*
 
-# Environment variables
+# Environment variables: every .env file but the schemas (varlock), which
+# name the variables and hold no values.
 .env
-.env*.local
+.env.*
+!.env.schema
 
 # IDEs and editors
 .vscode/*
