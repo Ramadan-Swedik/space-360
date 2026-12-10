@@ -16,6 +16,7 @@ test("the prompt carries today, the spaces and the sentence last", () => {
 	expect(prompt).toEndWith("\n\nRoom 1 tomorrow");
 	expect(prompt).not.toContain("desk");
 	expect(prompt).toContain("Never swap them.");
+	expect(prompt).toContain("from 10 to 1 is 10:00 to 13:00");
 });
 
 test("with an open area, a desk is named as it", () => {

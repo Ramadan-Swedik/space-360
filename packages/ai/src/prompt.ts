@@ -32,6 +32,8 @@ export function draftPrompt({
 			: []),
 		"Fill only what the sentence says. Leave everything else null and list it in missing.",
 		// v3: "from 14:00 to 11:00" drafted end 11:00 (v2 R10).
+		// v4: v3 read "from 10 to 1" as an end before the start (v3-repeat R03).
+		"A bare hour (no minutes, no am or pm) is read as the venue's day: from 10 to 1 is 10:00 to 13:00, من 9 لين 5 is 09:00 to 17:00. A time with minutes, like 11:00, is taken as written.",
 		"An end at or before the start is not an end: leave end null and list it in missing. Never swap them.",
 		"",
 		text,
