@@ -16,3 +16,4 @@ export {
 	OPENROUTER_MODEL,
 	type OpenRouterOptions,
 } from "./openrouter";
+export { OPEN_AREA } from "./prompt";

@@ -1,5 +1,8 @@
 import type { DraftSpace } from "./draft-schema";
 
+// The desks have no name of their own: the app offers them as one space.
+export const OPEN_AREA = "Open area";
+
 // What the model is told along with the sentence. The model has no clock:
 // without today's date, "next Tuesday" has no answer.
 // Each change here is measured on the ten test sentences first
@@ -19,6 +22,12 @@ export function draftPrompt({
 	return [
 		`Today is ${today}.`,
 		`Spaces: ${list}.`,
+		// v1: "a desk" and "hot desk" were missed (baseline R02, R07).
+		...(spaces.some((space) => space.name === OPEN_AREA)
+			? [
+					`${OPEN_AREA} is the desks: a desk, a hot desk or a seat (مكتب) means ${OPEN_AREA}.`,
+				]
+			: []),
 		"Fill only what the sentence says. Leave everything else null and list it in missing.",
 		"",
 		text,

@@ -1,13 +1,12 @@
-import { DraftError } from "@space-360/ai";
+import { DraftError, OPEN_AREA } from "@space-360/ai";
 import { refusal } from "../field-error";
 import { protectedProcedure } from "../index";
 import { draftBookingInput } from "../inputs";
 import { libyaToday } from "../libya-time";
 
 // What the model may name: each room and hall by its name, and the desks
-// as one "Open area" (which desk is the person's choice on the board, not
+// as one OPEN_AREA (which desk is the person's choice on the board, not
 // the model's).
-export const OPEN_AREA = "Open area";
 
 // One sentence at a time per person: each draft runs a model, so a person
 // can't start many at once.
