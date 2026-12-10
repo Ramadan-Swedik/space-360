@@ -1,23 +1,13 @@
 import { DraftError } from "@space-360/ai";
-import z from "zod";
-
 import { refusal } from "../field-error";
 import { protectedProcedure } from "../index";
+import { draftBookingInput } from "../inputs";
 import { libyaToday } from "../libya-time";
-import { message } from "../messages";
 
 // What the model may name: each room and hall by its name, and the desks
 // as one "Open area" (which desk is the person's choice on the board, not
 // the model's).
 export const OPEN_AREA = "Open area";
-
-export const draftBookingInput = z.object({
-	text: z
-		.string()
-		.trim()
-		.min(1, message("draftEmpty"))
-		.max(300, message("draftTooLong")),
-});
 
 // One sentence at a time per person: each draft runs a model, so a person
 // can't start many at once.
