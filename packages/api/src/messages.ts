@@ -54,6 +54,13 @@ export const apiWords = {
 		signInFirst: "Sign in first",
 		staffOnly: "Only the venue's staff can open this",
 		staffSignInAgain: "Staff sign in again every 8 hours. Sign in to continue.",
+		draftEmpty: "Type what you'd like to book",
+		draftTooLong: "At most 300 characters",
+		draftingOff:
+			"Typing a booking is off on this server. Fill in the form instead.",
+		draftRunning: "Your last sentence is still being read. Wait for it.",
+		draftTooSlow: "That took too long. Try again, or fill in the form.",
+		draftFailed: "That couldn't be read. Try again, or fill in the form.",
 	},
 	ar: {
 		phoneRequired: "اكتب رقم الهاتف",
@@ -102,6 +109,12 @@ export const apiWords = {
 		signInFirst: "سجّل الدخول أولًا",
 		staffOnly: "هذه الصفحة لموظفي المكان فقط",
 		staffSignInAgain: "يسجّل الموظفون الدخول كل 8 ساعات. سجّل الدخول للمتابعة.",
+		draftEmpty: "اكتب ما تريد حجزه",
+		draftTooLong: "300 حرف على الأكثر",
+		draftingOff: "كتابة الحجز متوقفة على هذا الخادم. املأ النموذج بدلًا منها.",
+		draftRunning: "ما زلنا نقرأ جملتك السابقة. انتظرها.",
+		draftTooSlow: "استغرق ذلك وقتًا طويلًا. حاول مرة أخرى، أو املأ النموذج.",
+		draftFailed: "تعذّرت قراءة ذلك. حاول مرة أخرى، أو املأ النموذج.",
 	},
 };
 

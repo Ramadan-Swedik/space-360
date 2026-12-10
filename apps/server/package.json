@@ -18,6 +18,7 @@
 		"@orpc/openapi": "catalog:",
 		"@orpc/server": "catalog:",
 		"@orpc/zod": "catalog:",
+		"@space-360/ai": "workspace:*",
 		"@space-360/api": "workspace:*",
 		"@space-360/auth": "workspace:*",
 		"@space-360/db": "workspace:*",

@@ -7,6 +7,7 @@ import { refusal } from "../field-error";
 import { protectedProcedure } from "../index";
 import { libyaDay } from "../libya-time";
 import { message } from "../messages";
+import { draftBooking } from "./booking-draft";
 
 // The statuses that hold a space: the same list bookings_no_overlap counts.
 const HOLDS_THE_SPACE = ["held", "confirmed", "checked_in"] as const;
@@ -38,6 +39,7 @@ export const createBookingInput = z
 	});
 
 export const bookingsRouter = {
+	draft: draftBooking,
 	// What's taken on one day, for the booking board. It never says who
 	// booked: only whether it's the caller's own booking.
 	day: protectedProcedure
