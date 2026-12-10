@@ -68,7 +68,8 @@ function ApplicationsPage() {
 		navigate({ search: { ...search, ...next } });
 
 	return (
-		<main className="grid content-start gap-6 p-4 md:p-6">
+		// SidebarInset (the layout) is the page's <main>.
+		<div className="grid content-start gap-6 p-4 md:p-6">
 			<header>
 				<h1 className="text-2xl font-semibold">
 					{t("reception.applications")}
@@ -155,6 +156,6 @@ function ApplicationsPage() {
 					</div>
 				)}
 			</QueryState>
-		</main>
+		</div>
 	);
 }
