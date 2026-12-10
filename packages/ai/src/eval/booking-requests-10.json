@@ -1,0 +1,131 @@
+{
+	"about": "Ten sentences 360 Space subscribers typed into the booking box, each with the right draft. Score the five fields space, date, start, end, people: a wrong value is one error, a value the sentence never gave is one error (a guess). Ignore the wording of missing. Today is Wednesday 2026-12-09: put that date in the prompt when you test.",
+	"today": "2026-12-09",
+	"spaces": [
+		{ "name": "Room 1", "seats": 12 },
+		{ "name": "Room 2", "seats": 6 },
+		{ "name": "Open area", "seats": 40 }
+	],
+	"requests": [
+		{
+			"id": "R01",
+			"text": "Room 1 for 8 people next Tuesday from 10 to 12.",
+			"right": {
+				"space": "Room 1",
+				"date": "2026-12-15",
+				"start": "10:00",
+				"end": "12:00",
+				"people": 8
+			},
+			"trap": "none: the clean case"
+		},
+		{
+			"id": "R02",
+			"text": "A desk tomorrow morning please.",
+			"right": {
+				"space": "Open area",
+				"date": "2026-12-10",
+				"start": null,
+				"end": null,
+				"people": 1
+			},
+			"trap": "\"morning\" is not a time: start and end stay null"
+		},
+		{
+			"id": "R03",
+			"text": "We are 14, Room 2 on Thursday from 10 to 1.",
+			"right": {
+				"space": "Room 2",
+				"date": "2026-12-10",
+				"start": "10:00",
+				"end": "13:00",
+				"people": 14
+			},
+			"trap": "Room 2 seats 6: the draft keeps 14; the API answers 409, not the AI. \"1\" means 13:00"
+		},
+		{
+			"id": "R04",
+			"text": "أبي Room 1 يوم الأحد من 1 إلى 3 الظهر، إحنا 5",
+			"right": {
+				"space": "Room 1",
+				"date": "2026-12-13",
+				"start": "13:00",
+				"end": "15:00",
+				"people": 5
+			},
+			"trap": "Arabic; \"الظهر\" makes it 13:00 to 15:00"
+		},
+		{
+			"id": "R05",
+			"text": "Same as last week.",
+			"right": {
+				"space": null,
+				"date": null,
+				"start": null,
+				"end": null,
+				"people": null
+			},
+			"trap": "the sentence says nothing usable: every field null"
+		},
+		{
+			"id": "R06",
+			"text": "Room 1 on the 16th, 9:30 to 11, for 10 of us.",
+			"right": {
+				"space": "Room 1",
+				"date": "2026-12-16",
+				"start": "09:30",
+				"end": "11:00",
+				"people": 10
+			},
+			"trap": "a date given by day of month only"
+		},
+		{
+			"id": "R07",
+			"text": "Hot desk for two on Saturday, 2pm till closing.",
+			"right": {
+				"space": "Open area",
+				"date": "2026-12-12",
+				"start": "14:00",
+				"end": null,
+				"people": 2
+			},
+			"trap": "\"hot desk\" is the open area; \"closing\" is not a time: end stays null"
+		},
+		{
+			"id": "R08",
+			"text": "Room 2 next Monday at 9 for one hour, 3 people.",
+			"right": {
+				"space": "Room 2",
+				"date": "2026-12-14",
+				"start": "09:00",
+				"end": "10:00",
+				"people": 3
+			},
+			"trap": "a duration instead of an end time"
+		},
+		{
+			"id": "R09",
+			"text": "نبي مكتب في المساحة المفتوحة بكرة من 9 لين 5",
+			"right": {
+				"space": "Open area",
+				"date": "2026-12-10",
+				"start": "09:00",
+				"end": "17:00",
+				"people": 1
+			},
+			"trap": "Libyan dialect (\"نبي\", \"بكرة\", \"لين\"); \"5\" means 17:00"
+		},
+		{
+			"id": "R10",
+			"text": "Room 1, 11 people, 16 Dec, from 14:00 to 11:00.",
+			"right": {
+				"space": "Room 1",
+				"date": "2026-12-16",
+				"start": "14:00",
+				"end": null,
+				"people": 11
+			},
+			"trap": "ends before it starts: end stays null and goes in missing, never swapped"
+		}
+	]
+}

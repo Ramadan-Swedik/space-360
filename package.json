@@ -44,6 +44,7 @@
 		"postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
 		"auth:generate": "cd apps/server && bun run auth:generate",
 		"staff:set": "cd apps/server && bun run staff:set",
+		"ai:eval": "cd apps/server && bun run ai:eval",
 		"check": "biome check --write ."
 	},
 	"dependencies": {
