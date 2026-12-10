@@ -134,4 +134,5 @@ Shared shadcn components go in `packages/ui`: `npx shadcn@latest add <name> -c p
 ## Conventions
 
 - Lefthook runs `biome check --write` on staged files before every commit. Biome ignores Markdown and `.claude/`.
+- A Claude Code Stop hook (`.claude/hooks/stop-checks.sh`) runs `check-types`, Biome and the tests before the agent finishes a turn, and hands a failure back to it. It skips when only Markdown changed since the last commit.
 - One meaningful change per commit, and each commit leaves `check-types`, Biome and the tests green. Feature work goes on a branch, never straight to `main`.
