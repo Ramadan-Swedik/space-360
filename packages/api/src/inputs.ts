@@ -87,3 +87,17 @@ export const attendeeList = z
 		// Every problem with a pasted list at once, not one round at a time.
 		{ when: (payload) => Array.isArray(payload.value) },
 	);
+
+// What a person adds to an application ("I'd like a desk by the window").
+// Blank is no note.
+export const applicationNote = z
+	.string()
+	.trim()
+	.max(500, message("noteTooLong"))
+	.transform((note) => note || undefined)
+	.optional();
+
+export const applyInput = z.object({
+	planId: z.uuid(),
+	note: applicationNote,
+});

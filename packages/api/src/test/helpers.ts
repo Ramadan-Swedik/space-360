@@ -26,7 +26,7 @@ export const sessionOf = (
 // callApi(db, "GET", "/api/bookings?date=2026-12-08", { session }).
 export async function callApi(
 	db: TestDb,
-	method: "GET" | "POST",
+	method: "GET" | "POST" | "PATCH",
 	path: string,
 	{ body, session = null }: { body?: unknown; session?: Session | null } = {},
 ) {
