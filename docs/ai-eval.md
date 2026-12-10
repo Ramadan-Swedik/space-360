@@ -50,4 +50,13 @@ Claude through the Agent SDK, one prompt change at a time. Each change kept only
 
 ## OpenRouter comparison (stretch)
 
-`bun run ai:eval -- --via openrouter` sends the same prompt and schema through OpenRouter with an API key, the way a public version would work. The default model is `openai/gpt-6.2-sol`, picked because it's from another company, OpenRouter lists it with structured outputs, and it ranks 9th of 47 on the Vals Index (vals.ai has no extraction benchmark, so this is a rough guide). Not run yet: it needs `OPENROUTER_API_KEY`.
+`bun run ai:eval -- --via openrouter` sends the same prompt and schema through OpenRouter with an API key, the way a public version would work. The default model is `openai/gpt-6.2-sol`, picked because it's from another company, OpenRouter lists it with structured outputs, and it ranks 9th of 47 on the Vals Index (vals.ai has no extraction benchmark, so this is a rough guide). It needs `OPENROUTER_API_KEY` in `apps/server/.env`.
+
+The first run failed all ten with 402: without `max_tokens`, OpenRouter reserves the model's whole output (65,536 tokens) against the credit, and a small balance can't cover it. A draft is a few hundred tokens, so the request now caps it at 2,000 (`OPENROUTER_MAX_TOKENS`).
+
+| Run | Model | Errors | Time | Cost |
+|---|---|---|---|---|
+| `v4-repeat` | Claude, through the subscription (Agent SDK) | **0** | 36.5 s | $0.045 |
+| `openrouter-v1` | `openai/gpt-6.2-sol`, through an API key | **0** | 20.9 s | $0.016 |
+
+Both read all ten sentences right with the same prompt. Through OpenRouter a draft took about 2 s against about 4 s, and the run cost about a third (5,495 tokens in, 523 out). The Agent SDK starts a Claude Code process for every draft, which is most of its extra time. One run each on ten sentences shows that a public version on an API key would not lose accuracy on these sentences; it doesn't show which model is better on what people really type.

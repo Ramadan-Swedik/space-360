@@ -1,0 +1,199 @@
+{
+	"summary": {
+		"at": "2026-12-10T16:06:59.700Z",
+		"via": "openrouter",
+		"model": "openai/gpt-6.2-sol",
+		"cases": 10,
+		"errors": 0,
+		"wrong": 0,
+		"missed": 0,
+		"guesses": 0,
+		"failed": 0,
+		"ms": 20948,
+		"inputTokens": 5495,
+		"outputTokens": 523,
+		"costUsd": 0.0162
+	},
+	"rows": [
+		{
+			"id": "R01",
+			"text": "Room 1 for 8 people next Tuesday from 10 to 12.",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-15",
+				"start": "10:00",
+				"end": "12:00",
+				"people": 8,
+				"missing": []
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 550,
+			"outputTokens": 44,
+			"costUsd": 0.00154,
+			"ms": 2526
+		},
+		{
+			"id": "R02",
+			"text": "A desk tomorrow morning please.",
+			"errors": [],
+			"draft": {
+				"space": "Open area",
+				"date": "2026-12-10",
+				"start": null,
+				"end": null,
+				"people": 1,
+				"missing": ["start", "end"]
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 540,
+			"outputTokens": 43,
+			"costUsd": 0.00151,
+			"ms": 2015
+		},
+		{
+			"id": "R03",
+			"text": "We are 14, Room 2 on Thursday from 10 to 1.",
+			"errors": [],
+			"draft": {
+				"space": "Room 2",
+				"date": "2026-12-10",
+				"start": "10:00",
+				"end": "13:00",
+				"people": 14,
+				"missing": []
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 551,
+			"outputTokens": 62,
+			"costUsd": 0.001722,
+			"ms": 2292
+		},
+		{
+			"id": "R04",
+			"text": "أبي Room 1 يوم الأحد من 1 إلى 3 الظهر، إحنا 5",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-13",
+				"start": "13:00",
+				"end": "15:00",
+				"people": 5,
+				"missing": []
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 554,
+			"outputTokens": 44,
+			"costUsd": 0.001548,
+			"ms": 1749
+		},
+		{
+			"id": "R05",
+			"text": "Same as last week.",
+			"errors": [],
+			"draft": {
+				"space": null,
+				"date": null,
+				"start": null,
+				"end": null,
+				"people": null,
+				"missing": ["space", "date", "start", "end", "people"]
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 539,
+			"outputTokens": 60,
+			"costUsd": 0.001678,
+			"ms": 1999
+		},
+		{
+			"id": "R06",
+			"text": "Room 1 on the 16th, 9:30 to 11, for 10 of us.",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-16",
+				"start": "09:30",
+				"end": "11:00",
+				"people": 10,
+				"missing": []
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 557,
+			"outputTokens": 62,
+			"costUsd": 0.001734,
+			"ms": 2244
+		},
+		{
+			"id": "R07",
+			"text": "Hot desk for two on Saturday, 2pm till closing.",
+			"errors": [],
+			"draft": {
+				"space": "Open area",
+				"date": "2026-12-12",
+				"start": "14:00",
+				"end": null,
+				"people": 2,
+				"missing": ["end"]
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 547,
+			"outputTokens": 60,
+			"costUsd": 0.001694,
+			"ms": 2023
+		},
+		{
+			"id": "R08",
+			"text": "Room 2 next Monday at 9 for one hour, 3 people.",
+			"errors": [],
+			"draft": {
+				"space": "Room 2",
+				"date": "2026-12-14",
+				"start": "09:00",
+				"end": "10:00",
+				"people": 3,
+				"missing": []
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 550,
+			"outputTokens": 44,
+			"costUsd": 0.00154,
+			"ms": 1998
+		},
+		{
+			"id": "R09",
+			"text": "نبي مكتب في المساحة المفتوحة بكرة من 9 لين 5",
+			"errors": [],
+			"draft": {
+				"space": "Open area",
+				"date": "2026-12-10",
+				"start": "09:00",
+				"end": "17:00",
+				"people": 1,
+				"missing": []
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 550,
+			"outputTokens": 43,
+			"costUsd": 0.00153,
+			"ms": 1856
+		},
+		{
+			"id": "R10",
+			"text": "Room 1, 11 people, 16 Dec, from 14:00 to 11:00.",
+			"errors": [],
+			"draft": {
+				"space": "Room 1",
+				"date": "2026-12-16",
+				"start": "14:00",
+				"end": null,
+				"people": 11,
+				"missing": ["end"]
+			},
+			"model": "openai/gpt-6.2-sol",
+			"inputTokens": 557,
+			"outputTokens": 61,
+			"costUsd": 0.001724,
+			"ms": 2246
+		}
+	]
+}

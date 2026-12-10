@@ -1,7 +1,11 @@
 import { expect, test } from "bun:test";
 
 import { DraftError } from "./draft";
-import { draftViaOpenRouter, OPENROUTER_MODEL } from "./openrouter";
+import {
+	draftViaOpenRouter,
+	OPENROUTER_MAX_TOKENS,
+	OPENROUTER_MODEL,
+} from "./openrouter";
 
 // Tests never call OpenRouter: fetch is a fake that answers like it does
 // and records what it was sent.
@@ -73,6 +77,9 @@ test("the same prompt and schema, strict, with the key only in the header", asyn
 		body.response_format.json_schema.schema.properties.space.anyOf[0].enum,
 	).toEqual(["Room 1", "Open area"]);
 	expect(body.provider).toEqual({ require_parameters: true });
+	// Without a cap OpenRouter reserves the model's whole output (65,536
+	// tokens) against the credit, and a small balance answers 402.
+	expect(body.max_tokens).toBe(OPENROUTER_MAX_TOKENS);
 	expect(String(init.body)).not.toContain(KEY);
 	expect((init.headers as Record<string, string>).Authorization).toBe(
 		`Bearer ${KEY}`,
