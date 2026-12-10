@@ -31,6 +31,8 @@ export function draftPrompt({
 				]
 			: []),
 		"Fill only what the sentence says. Leave everything else null and list it in missing.",
+		// v3: "from 14:00 to 11:00" drafted end 11:00 (v2 R10).
+		"An end at or before the start is not an end: leave end null and list it in missing. Never swap them.",
 		"",
 		text,
 	].join("\n");
