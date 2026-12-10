@@ -7,6 +7,7 @@ import {
 	NativeSelectOptGroup,
 	NativeSelectOption,
 } from "@space-360/ui/components/native-select";
+import { Textarea } from "@space-360/ui/components/textarea";
 import { cn } from "@space-360/ui/lib/utils";
 import { Minus, Plus } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
@@ -49,6 +50,98 @@ export function TextField({
 				value={control.value}
 				onChange={(event) => control.change(event.target.value)}
 			/>
+		</FieldShell>
+	);
+}
+
+// Longer text, such as a note. With maxLength it counts down the
+// characters left, and stops there.
+export function TextAreaField({
+	label,
+	hint,
+	className,
+	maxLength,
+	...textarea
+}: ShellProps &
+	Omit<
+		ComponentProps<"textarea">,
+		"id" | "name" | "value" | "onChange" | "onBlur" | "className"
+	>) {
+	const control = useFieldControl<string>();
+	const { t } = useTranslation();
+	return (
+		<FieldShell
+			control={control}
+			label={label}
+			hint={
+				maxLength === undefined ? (
+					hint
+				) : (
+					<>
+						{hint}
+						{hint && " "}
+						{t("form.charactersLeft", {
+							count: maxLength - control.value.length,
+						})}
+					</>
+				)
+			}
+			className={className}
+		>
+			<Textarea
+				{...textarea}
+				{...control.controlProps(Boolean(hint) || maxLength !== undefined)}
+				maxLength={maxLength}
+				value={control.value}
+				onChange={(event) => control.change(event.target.value)}
+			/>
+		</FieldShell>
+	);
+}
+
+export type Choice = { value: string; label: string; disabled?: boolean };
+
+// One of a short list. Until the list loads it says so and can't be used.
+export function SelectField({
+	label,
+	hint,
+	className,
+	choices,
+	placeholder,
+	loading,
+}: ShellProps & {
+	choices: Choice[] | undefined;
+	placeholder: string;
+	loading: string;
+}) {
+	const control = useFieldControl<string>();
+	return (
+		<FieldShell
+			control={control}
+			label={label}
+			hint={hint}
+			className={className}
+		>
+			<NativeSelect
+				{...control.controlProps(Boolean(hint))}
+				className="w-full"
+				value={control.value}
+				disabled={!choices}
+				onChange={(event) => control.change(event.target.value)}
+			>
+				<NativeSelectOption value="" disabled>
+					{choices ? placeholder : loading}
+				</NativeSelectOption>
+				{choices?.map((choice) => (
+					<NativeSelectOption
+						key={choice.value}
+						value={choice.value}
+						disabled={choice.disabled}
+					>
+						{choice.label}
+					</NativeSelectOption>
+				))}
+			</NativeSelect>
 		</FieldShell>
 	);
 }
