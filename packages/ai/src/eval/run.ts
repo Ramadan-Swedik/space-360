@@ -117,7 +117,10 @@ const sum = (key: "ms" | "inputTokens" | "outputTokens" | "costUsd") =>
 const summary = {
 	at: new Date().toISOString(),
 	via: values.via,
-	model: [...new Set(rows.map((row) => row.model).filter(Boolean))].join(", "),
+	// A draft can use more than one model (the SDK's own small calls too).
+	model: [...new Set(rows.flatMap((row) => row.model?.split(", ") ?? []))].join(
+		", ",
+	),
 	cases: rows.length,
 	errors: errors.length,
 	wrong: errors.filter((e) => e.kind === "wrong").length,
