@@ -26,6 +26,8 @@ export function draftPrompt({
 		...(spaces.some((space) => space.name === OPEN_AREA)
 			? [
 					`${OPEN_AREA} is the desks: a desk, a hot desk or a seat (مكتب) means ${OPEN_AREA}.`,
+					// v2: one desk with no number left people empty (v1 R02, R09).
+					"One desk with no number of people is for 1 person. A room with no number stays null.",
 				]
 			: []),
 		"Fill only what the sentence says. Leave everything else null and list it in missing.",

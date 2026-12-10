@@ -29,4 +29,7 @@ test("with an open area, a desk is named as it", () => {
 	expect(prompt).toContain(
 		"a desk, a hot desk or a seat (مكتب) means Open area",
 	);
+	expect(prompt).toContain(
+		"One desk with no number of people is for 1 person.",
+	);
 });
