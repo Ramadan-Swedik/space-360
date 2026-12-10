@@ -44,6 +44,9 @@ export const apiWords = {
 		hallTaken: "The hall is booked for part of that time",
 		linkTaken: "Another event has this link",
 		databaseDown: "The database can't be reached",
+		signInFirst: "Sign in first",
+		staffOnly: "Only the venue's staff can open this",
+		staffSignInAgain: "Staff sign in again every 8 hours. Sign in to continue.",
 	},
 	ar: {
 		phoneRequired: "اكتب رقم الهاتف",
@@ -84,6 +87,9 @@ export const apiWords = {
 		hallTaken: "القاعة محجوزة في جزء من هذا الوقت",
 		linkTaken: "هذا الرابط لفعالية أخرى",
 		databaseDown: "تعذّر الوصول إلى قاعدة البيانات",
+		signInFirst: "سجّل الدخول أولًا",
+		staffOnly: "هذه الصفحة لموظفي المكان فقط",
+		staffSignInAgain: "يسجّل الموظفون الدخول كل 8 ساعات. سجّل الدخول للمتابعة.",
 	},
 };
 

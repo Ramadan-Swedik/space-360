@@ -1,6 +1,9 @@
 import { ORPCError, os, ValidationError } from "@orpc/server";
 
+import { STAFF_ROLES } from "@space-360/auth/roles";
+
 import type { Context } from "./context";
+import { refusal } from "./field-error";
 
 export const o = os.$context<Context>();
 
@@ -35,9 +38,12 @@ const keepIssueParams = o.middleware(async ({ next }) => {
 
 export const publicProcedure = o.use(keepIssueParams);
 
+// 401 asks who you are: no session, an expired one or a forged cookie all
+// reach here as no session (Better Auth checks the cookie's signature and
+// the session's expiry).
 const requireAuth = o.middleware(async ({ context, next }) => {
 	if (!context.session?.user) {
-		throw new ORPCError("UNAUTHORIZED");
+		throw refusal("UNAUTHORIZED", "signInFirst");
 	}
 	return next({
 		context: {
@@ -47,3 +53,24 @@ const requireAuth = o.middleware(async ({ context, next }) => {
 });
 
 export const protectedProcedure = publicProcedure.use(requireAuth);
+
+// A staff login is good for this long on staff routes, then asks to sign
+// in again; a desk laptop left signed in doesn't stay open for a month.
+export const STAFF_LOGIN_HOURS = 8;
+const HOUR = 60 * 60 * 1000;
+
+// 403 asks what you may do: signed in, but not staff. The role comes from
+// the database with the session, never from anything the browser sends.
+export const staffProcedure = protectedProcedure.use(
+	async ({ context, next }) => {
+		const { user, session } = context.session;
+		if (!(STAFF_ROLES as readonly string[]).includes(user.role ?? "")) {
+			throw refusal("FORBIDDEN", "staffOnly");
+		}
+		const signedInFor = Date.now() - new Date(session.createdAt).getTime();
+		if (signedInFor > STAFF_LOGIN_HOURS * HOUR) {
+			throw refusal("UNAUTHORIZED", "staffSignInAgain");
+		}
+		return next();
+	},
+);
