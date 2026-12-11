@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 247 194" fill="none" stroke="currentColor" stroke-linejoin="miter">
+	<!--
+		The 2nd floor, redrawn from the client's CAD plan. 1 unit = 10 cm.
+		Only the building is drawn here: walls, doors, stairs and columns.
+		The app draws every bookable place on top, from spaces.map_x/y/w/h
+		in the same units, so its state (free, taken, yours) can change.
+		Paths use currentColor, so the plan follows the light or dark theme
+		when it is inlined.
+	-->
+	<defs>
+		<mask id="door-openings" maskUnits="userSpaceOnUse" x="0" y="0" width="247" height="194">
+			<rect width="247" height="194" fill="#fff" stroke="none" />
+			<g fill="#000" stroke="none">
+				<rect x="154" y="35" width="19" height="4" />
+				<rect x="51.5" y="54" width="3" height="20" />
+				<rect x="51.5" y="84" width="3" height="10" />
+				<rect x="104" y="149.5" width="9" height="3" />
+				<rect x="140" y="149.5" width="9" height="3" />
+				<rect x="152" y="149.5" width="9" height="3" />
+				<rect x="197.5" y="73" width="3" height="9" />
+				<rect x="197.5" y="86" width="3" height="9" />
+				<rect x="197.5" y="136" width="3" height="9" />
+			</g>
+		</mask>
+	</defs>
+
+	<polygon points="2,37 12,37 12,2 148,2 148,37 245,37 245,192 56,192 44,180 57,166 28,135 13,150 2,138" fill="currentColor" fill-opacity="0.04" stroke="none" />
+
+	<g mask="url(#door-openings)">
+		<polygon points="2,37 12,37 12,2 148,2 148,37 245,37 245,192 56,192 44,180 57,166 28,135 13,150 2,138" stroke-width="2" />
+		<g stroke-width="1">
+			<!-- Two rooms on the left, not for rent -->
+			<polygon points="2,37 53,37 53,82 2,82" />
+			<polygon points="2,82 53,82 53,110 28,135 13,150 2,138" />
+			<!-- The offices along the bottom and the right, and the meeting room -->
+			<polygon points="73,151 116,151 116,192 56,192 44,180 61,163" />
+			<polyline points="116,151 199,151" />
+			<polyline points="151,151 151,192" />
+			<polyline points="199,37 199,192" />
+			<polyline points="199,84 245,84" />
+			<polyline points="199,134 245,134" />
+			<!-- The top band: lift, stairs and the service rooms -->
+			<polyline points="12,37 148,37" />
+			<rect x="31" y="2" width="28" height="20" />
+			<polyline points="31,22 31,37" />
+			<polyline points="59,22 59,37" />
+			<rect x="73" y="11" width="33" height="26" />
+			<rect x="118" y="11" width="30" height="26" />
+		</g>
+	</g>
+
+	<g stroke-width="0.4">
+		<!-- The glass between the top-left room and the floor -->
+		<polyline points="53,54 53,74" stroke-dasharray="1.5 1" />
+		<!-- Lift shaft and stair treads -->
+		<path d="M31 2 L59 22 M59 2 L31 22" />
+		<path d="M31 25 H51 M31 28 H51 M31 31 H51 M31 34 H51 M51 22 V37" />
+		<!-- The desk area -->
+		<rect x="76" y="55" width="112" height="81" stroke-dasharray="2 1" />
+		<!-- Doors: the leaf and its swing -->
+		<path d="M155 37 V45.5 A8.5 8.5 0 0 0 163.5 37 M172 37 V45.5 A8.5 8.5 0 0 1 163.5 37" />
+		<path d="M53 84 H43 A10 10 0 0 0 53 94" />
+		<path d="M104 151 V160 A9 9 0 0 0 113 151" />
+		<path d="M140 151 V160 A9 9 0 0 0 149 151" />
+		<path d="M152 151 V160 A9 9 0 0 0 161 151" />
+		<path d="M199 73 H208 A9 9 0 0 1 199 82" />
+		<path d="M199 86 H208 A9 9 0 0 1 199 95" />
+		<path d="M199 136 H208 A9 9 0 0 1 199 145" />
+	</g>
+
+	<!-- Columns -->
+	<g fill="currentColor" stroke="none">
+		<rect x="79" y="83" width="3" height="3" />
+		<rect x="79" y="132" width="3" height="3" />
+		<rect x="148" y="83" width="3" height="3" />
+		<rect x="148" y="132" width="3" height="3" />
+		<rect x="217" y="36" width="3" height="3" />
+		<rect x="217" y="83" width="3" height="3" />
+		<rect x="217" y="132" width="3" height="3" />
+		<rect x="12" y="85" width="2" height="5" />
+		<rect x="12" y="130" width="2" height="5" />
+		<rect x="80" y="181" width="5" height="2" />
+		<rect x="148" y="181" width="5" height="2" />
+		<rect x="216" y="181" width="5" height="2" />
+	</g>
+</svg>
