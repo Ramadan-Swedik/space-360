@@ -9,7 +9,7 @@ export const spacesRouter = {
 			path: "/spaces",
 			summary: "List the venue's spaces",
 			description:
-				"Every space with its floor and layouts, ordered by floor and code. Out-of-service spaces are included so the map can grey them out.",
+				"Every space with its floor and layouts, ordered by floor and code. Out-of-service spaces are included so the map can grey them out. Each space has its place on the plan (mapX, mapY, mapW, mapH, in tenths of a metre) and its floor has the plan file (mapSvgKey, a path under the web app); both are null where the floor isn't drawn yet.",
 			tags: ["Spaces"],
 		})
 		.handler(async ({ context }) => {
@@ -21,9 +21,15 @@ export const spacesRouter = {
 					name: true,
 					capacity: true,
 					status: true,
+					// Where the space sits on its floor's plan, in the plan's units;
+					// null on a floor that isn't drawn yet.
+					mapX: true,
+					mapY: true,
+					mapW: true,
+					mapH: true,
 				},
 				with: {
-					floor: { columns: { name: true, level: true } },
+					floor: { columns: { name: true, level: true, mapSvgKey: true } },
 					layouts: {
 						columns: { id: true, name: true, capacity: true },
 						orderBy: { capacity: "desc" },

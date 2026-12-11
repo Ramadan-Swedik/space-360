@@ -10,7 +10,7 @@ import {
 	toCreateBookingInput,
 } from "./form-values";
 
-const floor = { name: "Ground floor", level: 0 };
+const floor = { name: "Ground floor", level: 0, mapSvgKey: null };
 const seat = {
 	id: "seat",
 	code: "S-20",
@@ -18,6 +18,10 @@ const seat = {
 	name: "Seat 20",
 	capacity: 1,
 	status: "available",
+	mapX: null,
+	mapY: null,
+	mapW: null,
+	mapH: null,
 	floor,
 	layouts: [],
 } as Space;
