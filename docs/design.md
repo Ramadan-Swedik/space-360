@@ -15,7 +15,7 @@ These are features the brief doesn't ask for, and where each one lives.
 | Free meeting hours and print pages that never roll over | `usage_ledger` rows hang off one `subscriptions` row. A renewal is a new row, so the balance starts full without a reset job |
 | Fixed numbered seat for monthly subscribers; management agreed to number the desks | `spaces.code` (for example `S-12`, the same number as the label on the desk) and `subscriptions.assigned_space_id`. A `seat_term` booking covers the 30 days |
 | At renewal the seat goes to whoever subscribes first; a seat isn't held for the current subscriber | No extra code: the next 30 days are a new `seat_term` booking, and the overlap rule lets only the first one in |
-| Private offices of different sizes (4 × 30 m², 2 × 19 m², 1 × 22 m²), each with its own price | `spaces.area_m2` + the price columns on each office row. The 2nd-floor sketch has room for the four 30 m² offices; where the 22 and 19 m² offices go is still to confirm with the client |
+| Private offices of different sizes, each with its own price | `spaces.area_m2` + the price columns on each office row. The client's CAD plan of the 2nd floor has five offices, O-01 to O-05 (24.75, 14, 19.6, 25.88 and 23 m²), along the bottom and the right side, plus the meeting room M-02 (22 m², 8 people) in the top-right corner. An office holds one person per 5 m² (the owner's choice). The contract annex's sizes (4 × 30, 2 × 19, 1 × 22 m²) don't match the plan |
 | Printing free up to the plan's pages, which the admin sets and can make unlimited; Daily pays 0.5 LYD a page and gets 2 devices | `plans.free_print_pages` (null = unlimited) and `plans.print_page_price_lyd`. Reception types the pages into `usage_ledger`, every entry is in `audit_log`, and each month the admin compares the total with the printer's own counter (`printer_readings`) |
 | No double booking | `bookings` EXCLUDE constraint: the same `space_id` can't have overlapping `period`s while a booking is held, confirmed or checked in. `period` is made by the database from `starts_at` and `ends_at` |
 | An unpaid hold doesn't block a space forever | `settings.hold_hours` (24 at seed); the `release-holds` job cancels a `held` booking after that, unless a transfer receipt is waiting for the admin |
@@ -37,7 +37,7 @@ These are features the brief doesn't ask for, and where each one lives.
 | Lockers for Advanced and Ultimate | `lockers`; `subscriptions.locker_id`; server rule: only plans with `locker_included` |
 | Records kept per year (the meeting: since Jan 2026, archived yearly) | `access_events` partitioned by year; the yearly CSV export is kept with the off-server backups |
 | Audit of every staff change | `audit_log` |
-| 2D floor map now, 3D later | `floors.map_svg_key` + `spaces.map_x/y/w/h`; a 3D view reads the same rows later |
+| 2D floor map now, 3D later | `floors.map_svg_key` + `spaces.map_x/y/w/h`, in the plan's units (10 cm); a 3D view reads the same rows later. The plans are clean SVG drawings in `apps/web/public/maps/`, redrawn from the client's plans; only the 2nd floor is drawn so far |
 
 ## 1. Diagram
 
@@ -629,4 +629,4 @@ What doesn't work offline: new bookings, receipt uploads and payments. The recep
 | The starter's login cookie, SameSite=None, no limit on tries | SameSite=Lax, 30-day login, staff asked again after 8 h, 10 sign-in tries a minute | Another site could post to us with the cookie, and a desk laptop left signed in stayed open for a month |
 | Bookings typed only into the form | A sentence can fill the booking form; the person checks it and presses Book. Off unless the server has a Claude token | Faster to book, and the AI never books on its own: see `docs/ai-decision.md` |
 
-**Still open:** where the 22 m² and two 19 m² offices go (the 2nd floor has room for the four 30 m² ones), and the fields of Tanmia's event form.
+**Still open:** why the contract annex lists 7 offices (4 × 30, 2 × 19, 1 × 22 m²) when the 2nd-floor plan has 5, the plans of the 1st floor and the roof, and the fields of Tanmia's event form.

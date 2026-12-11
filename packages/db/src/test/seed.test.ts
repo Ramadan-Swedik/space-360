@@ -22,7 +22,7 @@ async function countSpacesByKind() {
 	return Object.fromEntries(result.rows.map((row) => [row.kind, row.count]));
 }
 
-test("seeds the three floors, 20 desks, the hall and the roof meeting room", async () => {
+test("seeds the three floors, 28 desks, 5 offices, 2 meeting rooms and the hall", async () => {
 	await seed(db);
 
 	expect((await db.select().from(floors)).map((f) => f.name).sort()).toEqual([
@@ -31,8 +31,9 @@ test("seeds the three floors, 20 desks, the hall and the roof meeting room", asy
 		"Roof",
 	]);
 	expect(await countSpacesByKind()).toEqual({
-		seat: 20,
-		meeting_room: 1,
+		seat: 28,
+		private_office: 5,
+		meeting_room: 2,
 		hall: 1,
 	});
 	expect(await db.select().from(spaceLayouts)).toHaveLength(1);
@@ -47,8 +48,9 @@ test("seeding again adds nothing and keeps the admin's edits", async () => {
 	await seed(db);
 
 	expect(await countSpacesByKind()).toEqual({
-		seat: 20,
-		meeting_room: 1,
+		seat: 28,
+		private_office: 5,
+		meeting_room: 2,
 		hall: 1,
 	});
 	expect(await db.select().from(floors)).toHaveLength(3);
@@ -103,4 +105,85 @@ test("a plan's length must match its unit, and no price goes below zero", async 
 			.values({ ...pro, durationDays: 30, priceLyd: "-1.00" })
 			.execute(),
 	).rejects.toThrow();
+});
+
+// The plan's size, read from the drawing itself, so the two can't drift.
+async function planBox(key: string) {
+	const svg = await Bun.file(
+		new URL(`../../../../apps/web/public/${key}`, import.meta.url),
+	).text();
+	const [, , width, height] = (svg.match(/viewBox="([^"]+)"/)?.[1] ?? "")
+		.split(" ")
+		.map(Number);
+	return { width: width ?? 0, height: height ?? 0 };
+}
+
+test("every place on the 2nd floor sits inside its plan, and none overlap", async () => {
+	await seed(db);
+	const floor = await db.query.floors.findFirst({
+		where: { level: 2 },
+		with: { spaces: true },
+	});
+	if (!floor?.mapSvgKey) throw new Error("the 2nd floor has no plan");
+	const box = await planBox(floor.mapSvgKey);
+	expect(box.width).toBeGreaterThan(0);
+
+	const places = floor.spaces.map((s) => ({
+		code: s.code,
+		x: s.mapX ?? -1,
+		y: s.mapY ?? -1,
+		w: s.mapW ?? 0,
+		h: s.mapH ?? 0,
+	}));
+	expect(places).toHaveLength(34);
+	for (const p of places) {
+		expect({
+			code: p.code,
+			inside:
+				p.x >= 0 &&
+				p.y >= 0 &&
+				p.w > 0 &&
+				p.h > 0 &&
+				p.x + p.w <= box.width &&
+				p.y + p.h <= box.height,
+		}).toEqual({ code: p.code, inside: true });
+	}
+	const overlapping = places.flatMap((a, i) =>
+		places
+			.slice(i + 1)
+			.filter(
+				(b) =>
+					a.x < b.x + b.w &&
+					b.x < a.x + a.w &&
+					a.y < b.y + b.h &&
+					b.y < a.y + a.h,
+			)
+			.map((b) => `${a.code}/${b.code}`),
+	);
+	expect(overlapping).toEqual([]);
+});
+
+test("seeding again fills in missing plan positions and keeps the admin's moves", async () => {
+	await seed(db);
+	await db.update(floors).set({ mapSvgKey: null }).where(eq(floors.level, 2));
+	await db
+		.update(spaces)
+		.set({ mapX: null, mapY: null, mapW: null, mapH: null })
+		.where(eq(spaces.code, "S-01"));
+	await db.update(spaces).set({ mapX: 90 }).where(eq(spaces.code, "S-02"));
+
+	await seed(db);
+
+	const [floor] = await db.select().from(floors).where(eq(floors.level, 2));
+	expect(floor?.mapSvgKey).toBe("maps/floor-2.svg");
+	const rows = await db
+		.select({ code: spaces.code, x: spaces.mapX, w: spaces.mapW })
+		.from(spaces)
+		.where(sql`${spaces.code} IN ('S-01', 'S-02', 'M-01')`)
+		.orderBy(spaces.code);
+	expect(rows).toEqual([
+		{ code: "M-01", x: null, w: null },
+		{ code: "S-01", x: 83, w: 12 },
+		{ code: "S-02", x: 90, w: 12 },
+	]);
 });

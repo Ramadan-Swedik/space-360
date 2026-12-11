@@ -7,8 +7,8 @@ import { eq, sql } from "drizzle-orm";
 import { callApi, libyaTime, sessionOf } from "./helpers";
 
 // The last seat, asked for by ten people at once. The venue as seeded has
-// 20 seats of one person each. Nineteen are taken for the morning, then ten
-// customers ask for S-20 at the same moment.
+// 28 seats of one person each. Twenty-seven are taken for the morning, then
+// ten customers ask for S-28 at the same moment.
 
 let db: TestDb;
 let seats: { id: string; code: string; capacity: number }[];
@@ -18,7 +18,7 @@ const morning = {
 	startsAt: libyaTime("2026-12-08", "09:00"),
 	endsAt: libyaTime("2026-12-08", "13:00"),
 };
-const early = Array.from({ length: 19 }, (_, i) => `early-${i + 1}`);
+const early = Array.from({ length: 27 }, (_, i) => `early-${i + 1}`);
 const racers = Array.from({ length: 10 }, (_, i) => `racer-${i + 1}`);
 
 beforeAll(async () => {
@@ -36,9 +36,9 @@ beforeAll(async () => {
 		where: { kind: "seat" },
 		orderBy: { code: "asc" },
 	});
-	const s20 = seats.find((seat) => seat.code === "S-20");
-	if (seats.length !== 20 || !s20) throw new Error("the seed has changed");
-	lastSeat = s20.id;
+	const s28 = seats.find((seat) => seat.code === "S-28");
+	if (seats.length !== 28 || !s28) throw new Error("the seed has changed");
+	lastSeat = s28.id;
 });
 
 afterEach(async () => {
@@ -49,9 +49,9 @@ afterAll(async () => {
 	await db.$client.end();
 });
 
-// S-01 to S-19, one early customer each.
+// S-01 to S-27, one early customer each.
 async function takeAllButTheLastSeat() {
-	for (const [index, seat] of seats.slice(0, 19).entries()) {
+	for (const [index, seat] of seats.slice(0, 27).entries()) {
 		const { status } = await callApi(db, "POST", "/api/bookings", {
 			body: { spaceId: seat.id, ...morning },
 			session: sessionOf(early[index] as string),
@@ -60,7 +60,7 @@ async function takeAllButTheLastSeat() {
 	}
 }
 
-// Ten requests for S-20, all sent before any is answered. The database
+// Ten requests for S-28, all sent before any is answered. The database
 // pool has ten connections, so they reach PostgreSQL together.
 const raceForTheLastSeat = () =>
 	Promise.all(
@@ -119,7 +119,7 @@ test("ten customers at once for the last seat: one gets it, nine get 409", async
 // The control: the same race with the EXCLUDE rule dropped. Nothing else
 // stops it, so all ten get the seat. The rule is put back afterwards, as
 // PostgreSQL had it.
-test("without bookings_no_overlap the same race books S-20 ten times", async () => {
+test("without bookings_no_overlap the same race books S-28 ten times", async () => {
 	const {
 		rows: [rule],
 	} = await db.execute<{ definition: string }>(sql`
@@ -136,7 +136,7 @@ test("without bookings_no_overlap the same race books S-20 ten times", async () 
 
 		expect(answers.map((answer) => answer.status)).toEqual(Array(10).fill(201));
 		expect(await seatedThisMorning()).toContainEqual({
-			code: "S-20",
+			code: "S-28",
 			booked: 10,
 		});
 	} finally {

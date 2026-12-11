@@ -3,7 +3,7 @@ import type { Space } from "@/features/spaces/queries";
 
 import { type DraftAnswer, formFromDraft } from "./draft";
 
-const floor = { name: "Roof", level: 3 };
+const floor = { name: "Roof", level: 3, mapSvgKey: null };
 const room = {
 	id: "room",
 	code: "M-01",
@@ -11,6 +11,10 @@ const room = {
 	name: "Roof meeting room",
 	capacity: 14,
 	status: "available",
+	mapX: null,
+	mapY: null,
+	mapW: null,
+	mapH: null,
 	floor,
 	layouts: [],
 } as Space;
