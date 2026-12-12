@@ -134,6 +134,27 @@ export const ar: Messages = {
 		taken: "محجوز",
 		yours: "(حجزك)",
 	},
+	map: {
+		label: "خريطة الطابق",
+		floors: "الطوابق",
+		planOf: "مخطط {{floor}}",
+		key: "مفتاح الخريطة",
+		state: {
+			free: "متاح",
+			freeAllDay: "متاح طوال اليوم",
+			partly: "محجوز جزئيًا",
+			taken: "محجوز",
+			yours: "حجزك",
+			closed: "خارج الخدمة",
+		},
+		place: "{{code}}، {{name}}، {{state}}",
+		picked: "تم اختيار {{code}} · {{name}} في النموذج.",
+		takenAt: "محجوز في هذا اليوم: {{times}}",
+		yoursAt: "حجزك: {{times}}",
+		notDrawn:
+			"غير موجودة على الخريطة بعد: {{floors}}. اخترها من قائمة الأماكن.",
+		scroll: "اسحب جانبًا لرؤية الطابق كاملًا.",
+	},
 	mine: {
 		none: "لا حجوزات قادمة",
 		noneHint: "تظهر هنا حجوزاتك حتى تنتهي.",

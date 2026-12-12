@@ -9,6 +9,7 @@ Version numbers: `1.0.1` is a fix, nothing new to learn. `1.1.0` adds something,
 ### New for members
 
 - The 2nd floor follows its building plan: 28 desks (S-01 to S-28), a meeting room for 8 (M-02) and five offices (O-01 to O-05) can be booked. Each one has its place on the floor plan, ready for the floor map.
+- Choose your place on a map of the 2nd floor, at the top of the booking form. Each desk, office and the meeting room shows whether it is free, taken or yours for the hours you picked, in words and marks, not only colour. Tap one and it is chosen in the form. The 1st floor and the roof are still chosen from the list.
 
 ## [1.0.0] - 2026-12-10
 
